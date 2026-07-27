@@ -79,7 +79,7 @@ def to_markdown(rows: list[dict]) -> str:
     checks = len(rows) * shapes * len(PROPERTY_ORDER)
 
     out: list[str] = []
-    out.append("# ChatSpec scoreboard")
+    out.append("# ChatLint scoreboard")
     out.append("")
     out.append(
         f"{len(rows)} distinct chat templates, shipped across {models} model repositories, "

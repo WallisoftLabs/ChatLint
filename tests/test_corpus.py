@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import pytest
 
-from chatspec.check import check, tier
-from chatspec.properties import ERROR, FAIL, PASS, SKIP, Result, all_properties
-from chatspec.render import Template
-from chatspec.rendering import Rendering
-from chatspec.shapes import all_shapes
+from chatlint.check import check, tier
+from chatlint.properties import ERROR, FAIL, PASS, SKIP, Result, all_properties
+from chatlint.render import Template
+from chatlint.rendering import Rendering
+from chatlint.shapes import all_shapes
 
 VERDICTS = {PASS, FAIL, ERROR, SKIP}
 
@@ -48,7 +48,7 @@ def test_fixtures_do_not_smuggle_in_the_findings_they_test_for(shapes):
     """A shape whose own text contains a Python repr would make no_repr_leak
     unfalsifiable. Attribution withdraws it, but the fixture should be clean
     anyway unless it is deliberately adversarial."""
-    from chatspec.structure import _ANY_LEAK, input_strings
+    from chatlint.structure import _ANY_LEAK, input_strings
 
     for s in shapes:
         if "adversarial" in s.tags:
@@ -82,7 +82,7 @@ def test_every_finding_carries_a_detail_and_a_tier(corpus):
 @pytest.mark.slow
 def test_the_scoreboard_is_deterministic(corpus):
     """Two runs must agree, or the board is noise and nobody can act on a diff."""
-    from chatspec.scoreboard import build, to_markdown
+    from chatlint.scoreboard import build, to_markdown
 
     subset = corpus[:20]
     assert to_markdown(build(subset)) == to_markdown(build(subset))
@@ -101,7 +101,7 @@ def test_sharing_a_rendering_never_changes_a_verdict(corpus, shapes):
 
 def test_a_hostile_template_cannot_hang_or_escape():
     """Templates are third-party code. None of these may propagate out."""
-    from chatspec.render import TemplateError
+    from chatlint.render import TemplateError
 
     hostile = [
         "{% for i in range(10) %}{% for j in range(10) %}{{ i * j }}{% endfor %}{% endfor %}",

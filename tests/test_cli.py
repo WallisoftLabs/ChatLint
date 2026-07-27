@@ -8,7 +8,7 @@ import pathlib
 import pytest
 from conftest import GOOD_SOURCE
 
-from chatspec.cli import main
+from chatlint.cli import main
 
 
 @pytest.fixture()
@@ -72,7 +72,7 @@ def test_scoreboard_writes_a_board(tmp_path, capsys):
     out = tmp_path / "SB.md"
     assert main(["scoreboard", "--out", str(out)]) == 0
     text = out.read_text(encoding="utf-8")
-    assert text.startswith("# ChatSpec scoreboard")
+    assert text.startswith("# ChatLint scoreboard")
     assert "| template | models | score |" in text
     assert "distinct chat templates" in text
 

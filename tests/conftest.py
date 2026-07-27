@@ -13,8 +13,8 @@ import pathlib
 
 import pytest
 
-from chatspec.render import PACKAGE_ROOT, Template, load_all
-from chatspec.shapes import all_shapes
+from chatlint.render import PACKAGE_ROOT, Template, load_all
+from chatlint.shapes import all_shapes
 
 CACHE = PACKAGE_ROOT / "_cache"
 

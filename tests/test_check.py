@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 from conftest import tpl
 
-from chatspec.check import ERROR_TIER, WARN_TIER, check, render_report, tier
-from chatspec.properties import ERROR, FAIL, PASS, SKIP, Result
-from chatspec.shapes import all_shapes
+from chatlint.check import ERROR_TIER, WARN_TIER, check, render_report, tier
+from chatlint.properties import ERROR, FAIL, PASS, SKIP, Result
+from chatlint.shapes import all_shapes
 
 
 def r(prop: str, verdict: str = FAIL, shape: str = "plain_multiturn", **metrics) -> Result:

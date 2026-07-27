@@ -25,8 +25,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install ChatSpec
-        run: pip install chatspec
+      - name: Install ChatLint
+        run: pip install chatlint
 
       - name: Check chat templates
         run: |
@@ -36,4 +36,4 @@ jobs:
             echo "no chat_template.jinja found; nothing to check"
             exit 0
           fi
-          chatspec check "${templates[@]}"
+          chatlint check "${templates[@]}"

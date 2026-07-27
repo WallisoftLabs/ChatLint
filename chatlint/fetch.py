@@ -131,7 +131,7 @@ class Entry:
 
 def _session(token: str | None) -> requests.Session:
     s = requests.Session()
-    s.headers["User-Agent"] = "chatspec/0.2 (+https://github.com/chatspec)"
+    s.headers["User-Agent"] = "chatlint/0.2 (+https://github.com/dimondevceo/ChatLint)"
     if token:
         s.headers["Authorization"] = f"Bearer {token}"
     return s

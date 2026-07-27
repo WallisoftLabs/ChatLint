@@ -2,10 +2,13 @@
 __pycache__/
 *.pyc
 *.egg-info/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
 
 # Carries HF_TOKEN
 .env
 
-# Fetched template revisions, reproducible via chatspec/history.py
-chatspec/_cache/
+# Fetched template revisions, reproducible via chatlint/history.py
+chatlint/_cache/
 findings/

@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from chatspec.fetch import (
+from chatlint.fetch import (
     _DERIVATIVE,
     Corpus,
     _authority,
@@ -20,7 +20,7 @@ from chatspec.fetch import (
     load_index,
     write,
 )
-from chatspec.render import load_all
+from chatlint.render import load_all
 
 A = "{{ 'template a' }}"
 B = "{{ 'template b' }}"
@@ -140,7 +140,7 @@ def test_write_round_trips_through_disk(tmp_path):
 
 def test_write_to_a_scratch_directory_never_touches_the_package_index(tmp_path):
     """The bug this guards against destroyed the real corpus metadata once."""
-    from chatspec.fetch import INDEX_PATH
+    from chatlint.fetch import INDEX_PATH
 
     before = INDEX_PATH.read_text(encoding="utf-8")
     c = Corpus()
@@ -155,7 +155,7 @@ def test_write_to_a_scratch_directory_never_touches_the_package_index(tmp_path):
 
 def test_every_bundled_template_has_an_index_entry():
     index = load_index()
-    assert index, "the corpus index is missing; run `chatspec fetch`"
+    assert index, "the corpus index is missing; run `chatlint fetch`"
     missing = [t.name for t in load_all() if t.name not in index]
     assert missing == []
 
@@ -205,7 +205,7 @@ def test_readme_scoreboard_is_in_sync():
 
 
 def test_index_json_is_valid_and_sorted():
-    from chatspec.fetch import INDEX_PATH
+    from chatlint.fetch import INDEX_PATH
 
     raw = json.loads(INDEX_PATH.read_text(encoding="utf-8"))
     names = [e["name"] for e in raw]

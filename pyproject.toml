@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "chatspec"
+name = "chatlint"
 version = "0.1.0"
-description = "Chat templates are untested code. ChatSpec tests them."
+description = "Chat templates are untested code. ChatLint tests them."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
@@ -21,15 +21,15 @@ reference = ["transformers>=4.57"]
 dev = ["pytest>=8", "pytest-xdist>=3.5", "hypothesis>=6.100", "ruff>=0.6"]
 
 [project.scripts]
-chatspec = "chatspec.cli:main"
+chatlint = "chatlint.cli:main"
 
 [tool.setuptools]
-packages = ["chatspec"]
+packages = ["chatlint"]
 
 [tool.setuptools.package-data]
 # The index has to ship with the templates: it is what maps a row on the board
 # back to the model repositories that actually run that file.
-chatspec = ["templates/*.jinja", "_index.json"]
+chatlint = ["templates/*.jinja", "_index.json"]
 
 [tool.ruff]
 line-length = 110

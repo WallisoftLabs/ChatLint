@@ -60,7 +60,7 @@ def _raise_exception(message: str) -> None:
 # the same conversation "on" two different days from parallel workers without
 # one worker's clock leaking into another's render.
 _CLOCK: contextvars.ContextVar[datetime.datetime | None] = contextvars.ContextVar(
-    "chatspec_clock", default=None
+    "chatlint_clock", default=None
 )
 
 
@@ -93,7 +93,7 @@ def _build_env() -> jinja2.Environment:
 _ENV = _build_env()
 
 # Compiling is the expensive part and the suite renders each template hundreds
-# of times, so results are cached. Bounded because `chatspec --audit` walks
+# of times, so results are cached. Bounded because `chatlint --audit` walks
 # every revision of every tracked repo, and an unbounded cache would pin all of
 # them, plus their source text as keys, for the life of the process.
 _COMPILE_CACHE_MAX = 256
@@ -167,7 +167,7 @@ def load_all(directory: str | pathlib.Path | None = None) -> list[Template]:
     """Load the bundled corpus, or a directory of templates if one is given.
 
     Defaults to the templates packaged alongside this module rather than a
-    CWD-relative path, so an installed `chatspec` finds its corpus from any
+    CWD-relative path, so an installed `chatlint` finds its corpus from any
     working directory.
     """
     root = pathlib.Path(directory) if directory is not None else TEMPLATE_DIR

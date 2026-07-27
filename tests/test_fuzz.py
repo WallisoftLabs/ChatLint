@@ -20,17 +20,17 @@ from conftest import GOOD_SOURCE, tpl
 from hypothesis import HealthCheck, assume, given, settings
 from hypothesis import strategies as st
 
-from chatspec.properties import (
+from chatlint.properties import (
     PASS,
     TAIL_CHARS,
     Result,
     all_properties,
     classify,
 )
-from chatspec.render import TemplateError
-from chatspec.rendering import Rendering
-from chatspec.shapes import Shape
-from chatspec.structure import (
+from chatlint.render import TemplateError
+from chatlint.rendering import Rendering
+from chatlint.shapes import Shape
+from chatlint.structure import (
     _ANY_LEAK,
     _TOKEN,
     _encodings,
@@ -147,7 +147,7 @@ def test_a_faithful_template_is_never_charged_for_the_callers_own_text(s):
     marker or Python repr in the output therefore came from the fixture, and
     must not be scored against the template
     """
-    from chatspec.structure import check_marker_balance, check_no_repr_leak
+    from chatlint.structure import check_marker_balance, check_no_repr_leak
 
     t = tpl(GOOD_SOURCE)
     r = Rendering(t, s)
@@ -232,7 +232,7 @@ def test_no_real_template_can_make_the_harness_raise(s):
     payload. A property that raises here would abort the run and stop reporting
     on every template after it, which is exactly how a finding gets missed
     """
-    from chatspec.render import load_all
+    from chatlint.render import load_all
 
     props = all_properties()
     for t in load_all():

@@ -14,19 +14,19 @@ import pathlib
 import pytest
 from conftest import tpl
 
-from chatspec import render as R
-from chatspec.render import TEMPLATE_DIR, Template, TemplateError, load_all, reset_clock, set_clock
+from chatlint import render as R
+from chatlint.render import TEMPLATE_DIR, Template, TemplateError, load_all, reset_clock, set_clock
 
 
 def test_bundled_corpus_is_found_regardless_of_cwd(tmp_path, monkeypatch):
-    """The advertised `pip install chatspec && chatspec` has to work anywhere"""
+    """The advertised `pip install chatlint && chatlint` has to work anywhere"""
     monkeypatch.chdir(tmp_path)
     assert len(load_all()) > 0
     assert TEMPLATE_DIR.is_absolute()
 
 
 def test_cache_dir_is_anchored_to_the_package(tmp_path, monkeypatch):
-    from chatspec import history
+    from chatlint import history
 
     monkeypatch.chdir(tmp_path)
     assert history.CACHE.is_absolute()

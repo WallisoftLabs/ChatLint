@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 from conftest import shape_named, tpl
 
-from chatspec.properties import (
+from chatlint.properties import (
     ERROR,
     FAIL,
     PASS,
@@ -24,7 +24,7 @@ from chatspec.properties import (
     classify,
     classify_divergence,
 )
-from chatspec.shapes import Shape, all_shapes
+from chatlint.shapes import Shape, all_shapes
 
 PLAIN = shape_named("plain_multiturn")
 TOOLS = shape_named("tool_simple")
@@ -193,7 +193,7 @@ def test_time_invariance_does_not_leave_the_clock_pinned():
 @pytest.mark.parametrize("shape", all_shapes(), ids=lambda s: s.name)
 def test_shared_rendering_matches_independent_rendering(good, shape: Shape):
     """Caching renders across properties is an optimisation, never a semantic change"""
-    from chatspec.rendering import Rendering
+    from chatlint.rendering import Rendering
 
     shared = Rendering(good, shape)
     for prop in (check_renders, check_prefix_stability, check_time_invariance):

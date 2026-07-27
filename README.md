@@ -1,20 +1,20 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dimondevceo/ChatSpec/main/images/chatspec_logo_text_white.svg">
-    <img alt="ChatSpec" src="https://raw.githubusercontent.com/dimondevceo/ChatSpec/main/images/chatspec_logo_text.svg" width="520">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dimondevceo/ChatLint/main/images/chatlint_logo_text_white.svg">
+    <img alt="ChatLint" src="https://raw.githubusercontent.com/dimondevceo/ChatLint/main/images/chatlint_logo_text.svg" width="520">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://github.com/dimondevceo/ChatSpec/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dimondevceo/ChatSpec/ci.yml?branch=main&label=tests&style=for-the-badge"></a>
-  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dimondevceo/ChatSpec?style=for-the-badge&color=0a0a0b"></a>
+  <a href="https://github.com/dimondevceo/ChatLint/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dimondevceo/ChatLint/ci.yml?branch=main&label=tests&style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dimondevceo/ChatLint?style=for-the-badge&color=0a0a0b"></a>
   <a href="https://github.com/dimondevceo"><img alt="Author" src="https://img.shields.io/badge/author-dimondevceo-0a0a0b?style=for-the-badge&logo=github"></a>
   <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-0a0a0b?style=for-the-badge&logo=python&logoColor=white">
 </p>
 
-# ChatSpec
+# ChatLint
 
-**Chat templates are untested code. ChatSpec tests them.**
+**Chat templates are untested code. ChatLint tests them.**
 
 Every model release ships a Jinja file that turns a structured `messages` array
 into the exact string the model sees. It decides where turns begin and end, how
@@ -34,19 +34,19 @@ Users had spent months reporting that Gemma 4 was bad at tool calling. One watch
 a 3B model beat a 26B model on the same task. The regression was introduced by an
 earlier commit that was itself titled as a fix, and it survived **96 days**.
 
-ChatSpec finds that class of defect in **10 milliseconds** per template on a
+ChatLint finds that class of defect in **10 milliseconds** per template on a
 laptop, with no GPU and no model weights. A chat template is a Jinja string;
 rendering it costs microseconds.
 
 ## Use it as a CI gate
 
 ```bash
-pip install chatspec
-chatspec check path/to/chat_template.jinja
+pip install chatlint
+chatlint check path/to/chat_template.jinja
 ```
 
 Exit code 1 on any error. Drop
-[`.github/workflows/chatspec.yml`](.github/workflows/chatspec.yml) into a model
+[`.github/workflows/chatlint.yml`](.github/workflows/chatlint.yml) into a model
 repo and it runs on every change to `chat_template.jinja`.
 
 ### It would have blocked the Gemma 4 regression
@@ -227,7 +227,7 @@ chat template is a labelled pair, where the version before is known-broken and t
 version after is the vendor's own correction.
 
 ```bash
-chatspec --audit
+chatlint --audit
 ```
 
 Harvesting 13 repos yields **35 labelled pairs**, of which the suite separates
@@ -243,7 +243,7 @@ The audit surfaces its own class of finding: **7 pairs where a vendor's fix newl
 broke a property.** Gemma 4's April 10 commit is one. Qwen3-Coder's 2025-08-07
 update is another, repaired two weeks later.
 
-## Testing ChatSpec itself
+## Testing ChatLint itself
 
 A suite that reports on everyone else's untested code has no business being
 untested. `pytest --corpus-slow` runs **208 tests**:
@@ -269,7 +269,7 @@ untested. `pytest --corpus-slow` runs **208 tests**:
   `_compile_jinja_template` HuggingFace ships, which is what makes findings hard to
   dismiss. `llama.cpp` uses minja, its own C++ Jinja subset. Divergence between the
   two is a finding this suite cannot yet see.
-- **Some gated repos are missing.** `chatspec fetch` uses `HF_TOKEN` when it is
+- **Some gated repos are missing.** `chatlint fetch` uses `HF_TOKEN` when it is
   set, but a token only reaches repos whose licence that account has accepted.
   Meta Llama and Gemma 3 are gated per-account and are present here only via the
   copies `llama.cpp` and downstream fine-tunes ship, so their rows are named
@@ -287,32 +287,32 @@ untested. `pytest --corpus-slow` runs **208 tests**:
 ## Usage
 
 ```bash
-chatspec check chat_template.jinja      # CI gate, exit 1 on error
-chatspec check --strict *.jinja         # warnings fail too
-chatspec fetch                          # rebuild the corpus from llama.cpp + the Hub
-chatspec scoreboard --out SCOREBOARD.md # regenerate the board
-chatspec                                # full report over the bundled corpus
-chatspec --audit                        # score the suite against vendor fixes
+chatlint check chat_template.jinja      # CI gate, exit 1 on error
+chatlint check --strict *.jinja         # warnings fail too
+chatlint fetch                          # rebuild the corpus from llama.cpp + the Hub
+chatlint scoreboard --out SCOREBOARD.md # regenerate the board
+chatlint                                # full report over the bundled corpus
+chatlint --audit                        # score the suite against vendor fixes
 ```
 
 ## Layout
 
-- `chatspec/check.py` — the CI gate and severity tiers
-- `chatspec/properties.py` — renders, prefix stability, time invariance
-- `chatspec/structure.py` — marker balance, repr leakage, content order, attribution
-- `chatspec/shapes.py` — 49 conversation shapes as client-side snapshot sequences
-- `chatspec/render.py` — Jinja environment matching `transformers`
-- `chatspec/rendering.py` — one render pass per (template, shape), shared by every property
-- `chatspec/fetch.py` — corpus discovery and deduplication
-- `chatspec/history.py` — harvests labelled pairs from template revision history
-- `chatspec/audit.py` — scores the suite against those pairs
-- `chatspec/scoreboard.py` — generates the public board
+- `chatlint/check.py` — the CI gate and severity tiers
+- `chatlint/properties.py` — renders, prefix stability, time invariance
+- `chatlint/structure.py` — marker balance, repr leakage, content order, attribution
+- `chatlint/shapes.py` — 49 conversation shapes as client-side snapshot sequences
+- `chatlint/render.py` — Jinja environment matching `transformers`
+- `chatlint/rendering.py` — one render pass per (template, shape), shared by every property
+- `chatlint/fetch.py` — corpus discovery and deduplication
+- `chatlint/history.py` — harvests labelled pairs from template revision history
+- `chatlint/audit.py` — scores the suite against those pairs
+- `chatlint/scoreboard.py` — generates the public board
 - `tests/` — the suite's own test suite
 - `apertus/` — the Apertus findings and a corrected template
 
 ## The scoreboard
 
-Generated by `chatspec scoreboard`, also available standalone in
+Generated by `chatlint scoreboard`, also available standalone in
 [`SCOREBOARD.md`](SCOREBOARD.md).
 
 <!-- BEGIN SCOREBOARD -->

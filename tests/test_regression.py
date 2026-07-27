@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 from conftest import cached, shape_named
 
-from chatspec.check import check
-from chatspec.render import PACKAGE_ROOT, TEMPLATE_DIR
-from chatspec.structure import check_marker_balance
+from chatlint.check import check
+from chatlint.render import PACKAGE_ROOT, TEMPLATE_DIR
+from chatlint.structure import check_marker_balance
 
 # Google's own revision history for the Gemma 4 chat template, oldest first,
 # with the error count the gate reports at each one. The gate has to flip to
@@ -68,8 +68,8 @@ def test_prefix_stability_alone_cannot_separate_the_gemma_pair():
     entirely, so prefix stability skips it, that is `renders` separating the
     pair and prefix stability going quiet, not prefix stability finding anything
     """
-    from chatspec.properties import check_prefix_stability
-    from chatspec.shapes import all_shapes
+    from chatlint.properties import check_prefix_stability
+    from chatlint.shapes import all_shapes
 
     before, after = cached("e51e7dcdb6fe"), cached("68abe48010cb")
     decisive = {"pass", "fail"}
@@ -83,7 +83,7 @@ def test_prefix_stability_alone_cannot_separate_the_gemma_pair():
 
 
 def _gpt_oss():
-    from chatspec.render import Template
+    from chatlint.render import Template
 
     path = TEMPLATE_DIR / "openai-gpt-oss-120b.jinja"
     if not path.exists():
@@ -101,7 +101,7 @@ def test_gpt_oss_crashes_on_a_tool_call_with_null_content():
     an empty string renders fine, so nothing else about the conversation is
     responsible
     """
-    from chatspec.render import TemplateError
+    from chatlint.render import TemplateError
 
     tpl = _gpt_oss()
     tools = [
@@ -145,8 +145,8 @@ def test_gpt_oss_relabels_a_tool_preamble_as_private_reasoning_then_drops_it():
 
 def test_the_structural_properties_are_what_separate_the_gemma_pair():
     """Marker balance and repr leakage carry the separation, on many shapes"""
-    from chatspec.shapes import all_shapes
-    from chatspec.structure import check_marker_balance, check_no_repr_leak
+    from chatlint.shapes import all_shapes
+    from chatlint.structure import check_marker_balance, check_no_repr_leak
 
     before, after = cached("e51e7dcdb6fe"), cached("68abe48010cb")
     separated = {

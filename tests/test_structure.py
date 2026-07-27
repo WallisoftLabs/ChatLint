@@ -13,9 +13,9 @@ from __future__ import annotations
 import pytest
 from conftest import shape_named, tpl
 
-from chatspec.properties import FAIL, PASS, SKIP
-from chatspec.shapes import Shape
-from chatspec.structure import (
+from chatlint.properties import FAIL, PASS, SKIP
+from chatlint.shapes import Shape
+from chatlint.structure import (
     check_content_order,
     check_marker_balance,
     check_no_repr_leak,

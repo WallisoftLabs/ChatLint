@@ -24,7 +24,7 @@ from .render import PACKAGE_ROOT
 
 API = "https://huggingface.co/api/models"
 RAW = "https://huggingface.co"
-# Anchored to the package, not the CWD, so an installed `chatspec --audit` finds
+# Anchored to the package, not the CWD, so an installed `chatlint --audit` finds
 # the revisions it already fetched instead of silently re-downloading them into
 # whatever directory it happened to be run from.
 CACHE = PACKAGE_ROOT / "_cache"

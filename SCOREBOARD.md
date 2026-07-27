@@ -1,4 +1,4 @@
-# ChatSpec scoreboard
+# ChatLint scoreboard
 
 786 distinct chat templates, shipped across 4387 model repositories, against 49 conversation shapes and 6 properties. 231,084 checks.
 

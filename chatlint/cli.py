@@ -176,7 +176,7 @@ def cmd_scoreboard(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(prog="chatspec")
+    ap = argparse.ArgumentParser(prog="chatlint")
     sub = ap.add_subparsers(dest="cmd")
 
     p_check = sub.add_parser("check", help="CI gate: check one chat template, exit nonzero on defects")

@@ -1,4 +1,4 @@
-# ChatSpec's own CI.
+# ChatLint's own CI.
 #
 # A conformance suite that is not itself under test is an opinion with a table
 # attached. This runs the detector tests, the whole-corpus invariant sweeps and
@@ -41,7 +41,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: ruff check chatspec tests
+      - run: ruff check chatlint tests
 
   board:
     # The board in the README is generated. If a change moves it and the commit
@@ -56,7 +56,7 @@ jobs:
       - run: pip install -e .
       - name: The committed board matches a fresh run
         run: |
-          chatspec scoreboard --out /tmp/board.md
+          chatlint scoreboard --out /tmp/board.md
           diff /tmp/board.md SCOREBOARD.md
       - name: The board embedded in the README is in sync
         run: python scripts/embed_board.py --check
