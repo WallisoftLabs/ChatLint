@@ -38,6 +38,27 @@ def test_generation_tag_compiles_and_is_transparent():
     assert a == "hi"
 
 
+@pytest.mark.parametrize(
+    "call,expected",
+    [
+        ("{{ x | tojson }}", '{"a": 1, "b": "\u00e9"}'),
+        ('{{ x | tojson(separators=(",", ":")) }}', '{"a":1,"b":"\u00e9"}'),
+        ("{{ x | tojson(ensure_ascii=True) }}", '{"a": 1, "b": "\\u00e9"}'),
+        ("{{ x | tojson(sort_keys=True) }}", '{"a": 1, "b": "\u00e9"}'),
+        ("{{ x | tojson(indent=2) }}", '{\n  "a": 1,\n  "b": "\u00e9"\n}'),
+    ],
+)
+def test_tojson_accepts_every_keyword_transformers_accepts(call, expected):
+    """A keyword we reject is a crash we invented
+
+    Templates in the corpus call `tojson(separators=...)` for compact tool
+    arguments. If the shim's signature is narrower than the one transformers
+    installs, those templates fail here and nowhere else, which would make the
+    finding an artefact of the harness
+    """
+    assert tpl(call).render([], x={"a": 1, "b": "é"}) == expected
+
+
 def test_tojson_does_not_escape_unicode_by_default():
     out = tpl("{{ x | tojson }}").render([], x={"k": "Zürich"})
     assert "Zürich" in out

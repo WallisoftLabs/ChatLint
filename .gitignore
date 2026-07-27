@@ -9,6 +9,9 @@ dist/
 build/
 node_modules/
 
+# PR and launch drafts, not part of the published project
+outreach/
+
 # Carry credentials
 .env
 .pypirc

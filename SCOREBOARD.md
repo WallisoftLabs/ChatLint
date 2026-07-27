@@ -2,9 +2,9 @@
 
 786 distinct chat templates, shipped across 4387 model repositories, against 49 conversation shapes and 6 properties. 231,084 checks.
 
-- **10 / 786** templates are clean: no errors, no warnings.
-- **80 / 786** have no errors.
-- **706 / 786** would fail a CI gate today, covering 4102 of the 4387 repositories.
+- **14 / 786** templates are clean: no errors, no warnings.
+- **84 / 786** have no errors.
+- **702 / 786** would fail a CI gate today, covering 4096 of the 4387 repositories.
 
 One row is one distinct template. Identical templates are not scored twice; `models` is how many repositories ship that exact file. A cell shows the number of findings for that property, and blank means clean.
 
@@ -14,12 +14,16 @@ One row is one distinct template. Identical templates are not scored twice; `mod
 | `ibm-granite-granite-4.1` | 14 | clean |  |  |  |  |  |  |
 | `ibm-granite-granite-switch-4.1-3b-preview` | 3 | clean |  |  |  |  |  |  |
 | `JetBrains-Mellum2-12B-A2.5B-Instruct` | 3 | clean |  |  |  |  |  |  |
+| `moonshotai-Kimi-Linear-48B-A3B-Instruct` | 3 | clean |  |  |  |  |  |  |
 | `DarkArtsForge-Zepar-24B-v1` | 2 | clean |  |  |  |  |  |  |
 | `kerzgrr-Monostich-2-base` | 2 | clean |  |  |  |  |  |  |
 | `utter-project-EuroVLM-9B-Preview` | 2 | clean |  |  |  |  |  |  |
 | `FrontiersMind-Lumma-0.6B-Tool` | 1 | clean |  |  |  |  |  |  |
 | `ibm-granite-granite-speech-4.1-2b-plus` | 1 | clean |  |  |  |  |  |  |
 | `moonshotai-Kimi-K2` | 1 | clean |  |  |  |  |  |  |
+| `moonshotai-Kimi-K2-Instruct` | 1 | clean |  |  |  |  |  |  |
+| `moonshotai-Kimi-K2-Instruct-0905` | 1 | clean |  |  |  |  |  |  |
+| `moonshotai-Kimi-K2.7-Code` | 1 | clean |  |  |  |  |  |  |
 | `ai21labs-Jamba-tiny-dev` | 2 | 100% |  |  | 1 |  |  |  |
 | `naver-hyperclovax-HyperCLOVAX-SEED-Think-14B` | 1 | 100% |  |  |  | 1 |  |  |
 | `EssentialAI-rnj-1` | 2 | 99% |  |  |  |  | 2 |  |
@@ -35,6 +39,9 @@ One row is one distinct template. Identical templates are not scored twice; `mod
 | `JetBrains-Mellum2-12B-A2.5B-Thinking` | 3 | 99% |  |  |  | 3 |  |  |
 | `LGAI-EXAONE-K-EXAONE-236B-A23B` | 2 | 99% |  |  | 1 | 2 |  |  |
 | `LGAI-EXAONE-EXAONE-4.5-33B` | 1 | 99% |  |  | 1 | 2 |  |  |
+| `moonshotai-Kimi-K2.6` | 3 | 99% |  |  |  | 3 |  |  |
+| `moonshotai-Kimi-K2-Thinking` | 2 | 99% |  |  |  | 3 |  |  |
+| `moonshotai-Kimi-K2.5` | 1 | 99% |  |  |  | 3 |  |  |
 | `arcee-ai-Trinity-Large-TrueBase` | 3 | 98% |  |  | 4 |  |  |  |
 | `nvidia-NVIDIA-Nemotron-Parse-v1.1` | 2 | 98% |  |  | 4 |  |  |  |
 | `Nanbeige-Nanbeige4.2-3B-Base` | 1 | 98% |  |  | 4 |  |  |  |
@@ -528,13 +535,6 @@ One row is one distinct template. Identical templates are not scored twice; `mod
 | `trl-internal-testing-dummy-GPT2-correct-vocab` | 1 | 45% | 27 |  |  |  |  |  |
 | `trl-internal-testing-tiny-DbrxForCausalLM` | 1 | 45% | 27 |  |  |  |  |  |
 | `vereniaes-phi35-mini-alpaca-id` | 1 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-K2.6` | 3 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-Linear-48B-A3B-Instruct` | 3 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-K2-Thinking` | 2 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-K2-Instruct` | 1 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-K2-Instruct-0905` | 1 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-K2.5` | 1 | 45% | 27 |  |  |  |  |  |
-| `moonshotai-Kimi-K2.7-Code` | 1 | 45% | 27 |  |  |  |  |  |
 | `ibm-granite-granite-3.1-8b-instruct` | 6 | 45% | 27 |  |  |  |  | 1 |
 | `ibm-granite-granite-speech-3.2-8b` | 5 | 45% | 27 |  |  |  |  | 1 |
 | `ibm-granite-granite-speech-3.3-2b` | 4 | 45% | 27 |  |  |  |  | 1 |

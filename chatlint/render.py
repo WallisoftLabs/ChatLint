@@ -48,8 +48,23 @@ class _GenerationTag(jinja2.ext.Extension):
         return caller()
 
 
-def _tojson(x: Any, ensure_ascii: bool = False, indent: int | None = None) -> str:
-    return json.dumps(x, ensure_ascii=ensure_ascii, indent=indent)
+def _tojson(
+    x: Any,
+    ensure_ascii: bool = False,
+    indent: int | None = None,
+    separators: tuple[str, str] | None = None,
+    sort_keys: bool = False,
+) -> str:
+    """The full signature transformers exposes, not a subset.
+
+    Templates in the wild call `tojson(separators=(',', ':'))` to render compact
+    tool arguments. Accepting fewer keywords than transformers does turns a
+    working template into a fabricated crash, which is the one failure mode this
+    harness cannot afford.
+    """
+    return json.dumps(
+        x, ensure_ascii=ensure_ascii, indent=indent, separators=separators, sort_keys=sort_keys
+    )
 
 
 def _raise_exception(message: str) -> None:
