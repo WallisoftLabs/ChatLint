@@ -14,8 +14,11 @@ import pytest
 from conftest import shape_named, tpl
 
 from chatlint.properties import FAIL, PASS, SKIP
+from chatlint.rendering import Rendering
 from chatlint.shapes import Shape
 from chatlint.structure import (
+    _format_depths,
+    _nesting_depth,
     check_content_order,
     check_marker_balance,
     check_no_repr_leak,
@@ -43,6 +46,7 @@ def one_shot(name: str, messages: list[dict], tools=None, tags=None) -> Shape:
         ("<think>x</think>", ("<think>", "</think>")),
         ("[INST]x[/INST]", ("[INST]", "[/INST]")),
         ("<|begin_of_text|>x<|end_of_text|>", ("<|begin_of_text|>", "<|end_of_text|>")),
+        ("<|open|>message<|sep|>x<|close|>message<|sep|>", ("<|open|>", "<|close|>")),
     ],
 )
 def test_discover_pairs_finds_each_marker_convention(source, expected):
@@ -98,6 +102,88 @@ def test_marker_balance_rejects_two_dangling_opens():
     r = check_marker_balance(t, PLAIN)
     assert r.verdict == FAIL
     assert "at most 1 may dangle" in r.detail
+
+
+# A nested format opens its enclosing markers to open a turn, so the number of
+# markers that may legitimately dangle is its nesting depth, not one. Kimi K3 is
+# the live example: `<|open|>message ... <|open|>think` for mandatory reasoning.
+def _nested(depth_two_generation_prompt: bool) -> str:
+    turn = (
+        "{% for m in messages %}<|open|>message<|sep|>"
+        "<|open|>response<|sep|>{{ m.content }}<|close|>response<|sep|>"
+        "<|close|>message<|sep|>{% endfor %}"
+    )
+    tail = "<|open|>message<|sep|>" + ("<|open|>think<|sep|>" if depth_two_generation_prompt else "")
+    return turn + "{% if add_generation_prompt %}" + tail + "{% endif %}"
+
+
+def test_marker_balance_allows_a_nested_format_to_dangle_to_its_depth():
+    t = tpl(_nested(True))
+    assert ("<|open|>", "<|close|>") in discover_pairs(t.source)
+    assert check_marker_balance(t, PLAIN).verdict == PASS
+
+
+def test_marker_balance_still_rejects_dangling_past_the_nesting_depth():
+    """Depth 2 here, so three dangling opens is one turn too many"""
+    t = tpl(_nested(True).replace("<|open|>think<|sep|>", "<|open|>think<|sep|><|open|>x<|sep|>"))
+    r = check_marker_balance(t, PLAIN)
+    assert r.verdict == FAIL
+    assert "at most 2 may dangle" in r.detail
+
+
+def test_marker_balance_reads_nesting_depth_from_the_format_not_the_shape():
+    """The Kimi K3 regression: a system-only turn never nests, but the format does
+
+    Depth measured only on the shape at hand would read this template as flat and
+    charge its correct two-deep generation prompt as a defect, on exactly the
+    shapes that happen to carry no assistant turn
+    """
+    t = tpl(
+        "{% for m in messages %}<|open|>message<|sep|>"
+        "{% if m.role == 'assistant' %}<|open|>response<|sep|>{{ m.content }}<|close|>response<|sep|>"
+        "{% else %}{{ m.content }}{% endif %}<|close|>message<|sep|>{% endfor %}"
+        "{% if add_generation_prompt %}<|open|>message<|sep|><|open|>think<|sep|>{% endif %}"
+    )
+    pair = ("<|open|>", "<|close|>")
+    no_assistant_turn = shape_named("system_only")
+    assert "assistant" not in {m["role"] for m in no_assistant_turn.snapshots[-1]}
+    # The shape itself offers no evidence of nesting; the format does.
+    flat, _ = Rendering(t, no_assistant_turn).final(add_generation_prompt=False)
+    assert _nesting_depth(flat, pair) == 1
+    assert _format_depths(t)[pair] == 2
+
+    assert check_marker_balance(t, no_assistant_turn).verdict == PASS
+    assert check_marker_balance(t, PLAIN).verdict == PASS
+
+
+def test_marker_balance_charges_an_unclosed_turn_once_not_twice():
+    """An unbalanced transcript carries into the generation prompt render
+
+    Judging both reports one root cause as two findings, and inflates every count
+    on the board. The transcript line is the one that names the actual defect
+    """
+    t = tpl(
+        "{% for m in messages %}<|start|>{{ m.role }}\n{{ m.content }}{% endfor %}"
+        "{% if add_generation_prompt %}<|start|>assistant\n{% endif %}<|end|>"
+    )
+    r = check_marker_balance(t, PLAIN)
+    assert r.verdict == FAIL
+    assert "unclosed" in r.detail
+    assert "may dangle" not in r.detail
+
+
+def test_marker_balance_does_not_let_a_broken_template_widen_its_own_allowance():
+    """Never closing a turn looks like deep nesting: depth grows with every turn
+
+    If that counted as evidence of nesting, a template could license any number of
+    dangling opens by failing to close its turns
+    """
+    t = tpl(
+        "{% for m in messages %}<|open|>{{ m.role }}<|sep|>{{ m.content }}{% endfor %}"
+        "{% if add_generation_prompt %}<|open|>a<|sep|><|open|>b<|sep|><|open|>c<|sep|>{% endif %}"
+        "{% if false %}<|close|>{% endif %}"
+    )
+    assert _format_depths(t)[("<|open|>", "<|close|>")] == 0
 
 
 def test_marker_balance_skips_when_no_pairs_exist():

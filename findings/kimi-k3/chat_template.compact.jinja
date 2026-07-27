@@ -1,0 +1,160 @@
+{#- Kimi K3 chat template (XTML).
+
+    Reproduces moonshotai/Kimi-K3's Python renderer -- tokenization_kimi.py's
+    apply_chat_template, which delegates to build_chat_segments in encoding_k3.py --
+    for serving stacks that can only consume a Jinja chat template.
+
+    Defaults mirror apply_chat_template: thinking on, thinking_effort "max".
+
+    Pass 1 resolves tool results the way normalize_xtml_tool_result_messages does:
+    a run of consecutive tool messages is matched against the preceding assistant's
+    tool_calls by id, and only a fully matched run is reordered into call order and
+    has its tool name taken from the matched call. Pass 2 emits the XTML.
+
+    Only literal text sits at column 0. Lines holding nothing but a block tag are
+    indented for reading; lstrip_blocks strips that indentation.
+-#}
+{%- macro attr(k, v) %} {{ k }}="{{ v | string | replace('&', '&amp;') | replace('"', '&quot;') }}"{% endmacro %}
+{%- macro body(c) %}{% if c is string %}{{ c }}{% elif c is not none %}{% for part in c %}{% if part.type in ['image', 'image_url'] %}<|kimi_image_placeholder|>{% else %}{{ part.text }}{% endif %}{% endfor %}{% endif %}{% endmacro %}
+{%- macro call_name(tc) %}{{ tc.function.name if 'function' in tc else tc.name }}{% endmacro %}
+{%- macro xtml_type(v) %}{{ 'boolean' if v is boolean else 'null' if v is none else 'number' if v is number else 'string' if v is string else 'object' if v is mapping else 'array' }}{% endmacro %}
+{%- set thinking = thinking if thinking is defined else true -%}
+{%- set thinking_effort = thinking_effort if thinking_effort is defined else 'max' -%}
+{%- if thinking and thinking_effort is not none and thinking_effort not in ['low', 'high', 'max'] -%}
+    {%- set _ = raise_exception('Unsupported thinking_effort=' ~ thinking_effort ~ '; supported values are [\'high\', \'low\', \'max\'].') -%}
+{%- endif -%}
+{#- Pass 1: render order and authoritative tool names. -#}
+{%- set pre = namespace(plan=[], calls=none) -%}
+{%- for m in messages -%}
+    {%- if m.role == 'tool' and not (loop.index0 == 0 or messages[loop.index0 - 1].role != 'tool') -%}
+        {#- already emitted as part of its run -#}
+    {%- elif m.role == 'tool' -%}
+        {%- set run = namespace(items=[], matched=true) -%}
+        {%- for m2 in messages[loop.index0:] -%}
+            {%- if m2.role != 'tool' -%}{%- break -%}{%- endif -%}
+            {%- set offset = loop.index0 -%}
+            {%- set cid = m2.tool_call_id if 'tool_call_id' in m2 else (m2.id if 'id' in m2 else none) -%}
+            {%- set hit = namespace(pos=none, name=none) -%}
+            {%- if cid is not none and pre.calls -%}
+                {%- for tc in pre.calls -%}
+                    {%- if hit.pos is none and 'id' in tc and tc.id is not none and (tc.id | string) == (cid | string) -%}
+                        {%- set hit.pos = loop.index -%}
+                        {%- set nm = call_name(tc) -%}
+                        {%- if nm -%}{%- set hit.name = nm -%}{%- endif -%}
+                    {%- endif -%}
+                {%- endfor -%}
+            {%- endif -%}
+            {%- if hit.pos is none -%}{%- set run.matched = false -%}{%- endif -%}
+            {%- set run.items = run.items + [{'m': m2, 'pos': hit.pos, 'off': offset, 'tool': hit.name}] -%}
+        {%- endfor -%}
+        {%- if run.matched -%}
+            {%- set pre.plan = pre.plan + (run.items | sort(attribute='pos,off') | list) -%}
+        {%- else -%}
+            {%- for it in run.items -%}
+                {%- set pre.plan = pre.plan + [{'m': it.m, 'tool': none}] -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- else -%}
+        {%- if m.role == 'assistant' -%}
+            {%- set pre.calls = m.tool_calls if m.tool_calls else none -%}
+        {%- endif -%}
+        {%- set pre.plan = pre.plan + [{'m': m, 'tool': none}] -%}
+    {%- endif -%}
+{%- endfor -%}
+{#- Pass 2: emit. -#}
+{%- set ns = namespace(tool_index=0, tool_calls=none) -%}
+{%- if tools -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'tool-declare') }}<|sep|># Tools
+Here are the available tools, described in JSONSchema.
+
+```json
+{{ tools | tojson(sort_keys=true, separators=(',', ':')) }}
+```<|close|>message<|sep|><|end_of_msg|>
+{%- endif -%}
+{%- if thinking and thinking_effort in ['low', 'high', 'max'] -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'thinking-effort') }}<|sep|>`thinking_effort` guides on how much to think in your thinking channel (not including the response channel), supported values include `low`, `medium`, `high`, and `max`.
+Now the system is invoked with `thinking_effort={{ thinking_effort }}`.<|close|>message<|sep|><|end_of_msg|>
+{%- endif -%}
+{%- for item in pre.plan -%}
+    {%- set message = item.m -%}
+    {%- if message.role == 'user' -%}
+<|open|>message{{ attr('role', 'user') }}{% if message.name %}{{ attr('name', message.name) }}{% endif %}<|sep|>{{ body(message.content) }}<|close|>message<|sep|><|end_of_msg|>
+    {%- elif message.role == 'system' and message.tools -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'tool-declare') }}<|sep|>## New Tools Available
+The system dynamically extends the toolset via lazy-loading.
+You have access to all existing and extended tools.
+Here are the specs for the extended tools.
+
+```json
+{{ message.tools | tojson(sort_keys=true, separators=(',', ':')) }}
+```<|close|>message<|sep|><|end_of_msg|>
+    {%- elif message.role == 'system' -%}
+<|open|>message{{ attr('role', 'system') }}{% if message.name %}{{ attr('name', message.name) }}{% endif %}<|sep|>{{ body(message.content) }}<|close|>message<|sep|><|end_of_msg|>
+    {%- elif message.role == 'tool' -%}
+        {%- set ns.tool_index = ns.tool_index + 1 -%}
+        {%- set found = namespace(name=item.tool) -%}
+        {%- if found.name is none -%}
+            {%- set found.name = message.tool if 'tool' in message else (message.name if 'name' in message else none) -%}
+        {%- endif -%}
+        {%- if found.name is none and ns.tool_calls and ns.tool_index <= ns.tool_calls | length -%}
+            {%- set found.name = call_name(ns.tool_calls[ns.tool_index - 1]) -%}
+        {%- endif -%}
+        {%- if found.name is none -%}
+            {%- set _ = raise_exception('Kimi K3 tool messages need a resolvable tool name: carry `tool`/`name`, or match a preceding assistant tool_call by order.') -%}
+        {%- endif -%}
+<|open|>message{{ attr('role', 'tool') }}{{ attr('tool', found.name) }}{{ attr('index', ns.tool_index) }}<|sep|>{{ body(message.content) }}<|close|>message<|sep|><|end_of_msg|>
+    {%- elif message.role == 'assistant' -%}
+        {%- set ns.tool_calls = message.tool_calls if message.tool_calls else none -%}
+        {%- set ns.tool_index = 0 -%}
+<|open|>message{{ attr('role', 'assistant') }}{% if message.name %}{{ attr('name', message.name) }}{% endif %}<|sep|>
+        {%- if thinking -%}
+            {%- set rc = message.reasoning_content or message.reasoning -%}
+<|open|>think<|sep|>{% if rc is not none and rc | string | trim %}{{ rc }}{% endif %}<|close|>think<|sep|>
+        {%- endif -%}
+<|open|>response<|sep|>{{ body(message.content) }}<|close|>response<|sep|>
+        {%- if message.tool_calls -%}
+<|open|>tools<|sep|>
+            {%- for tc in message.tool_calls -%}
+                {%- set fn = tc.function if 'function' in tc else tc -%}
+<|open|>call{{ attr('tool', fn.name) }}{{ attr('index', loop.index) }}<|sep|>
+                {%- set args = fn.arguments if 'arguments' in fn else {} -%}
+                {%- if args is string and args | trim -%}
+<|open|>json{{ attr('type', 'object') }}<|sep|>{{ args }}<|close|>json<|sep|>
+                {%- elif args is mapping -%}
+                    {%- for key, value in args.items() -%}
+<|open|>argument{{ attr('key', key) }}{{ attr('type', xtml_type(value)) }}<|sep|>{{ value if value is string else (value | tojson) }}<|close|>argument<|sep|>
+                    {%- endfor -%}
+                {%- endif -%}
+<|close|>call<|sep|>
+            {%- endfor -%}
+<|close|>tools<|sep|>
+        {%- endif -%}
+<|close|>message<|sep|><|end_of_msg|>
+    {%- endif -%}
+{%- endfor -%}
+{%- if tool_choice is defined and tool_choice == 'required' -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'tool-choice') }}<|sep|>The system is invoked with `tool_choice=required`.
+You MUST call tools in the next message.<|close|>message<|sep|><|end_of_msg|>
+{%- elif tool_choice is defined and tool_choice == 'none' -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'tool-choice') }}<|sep|>The system is invoked with `tool_choice=none`.
+You MUST NOT call any tools in the next message.<|close|>message<|sep|><|end_of_msg|>
+{%- endif -%}
+{%- set rf = response_format if response_format is defined else none -%}
+{%- set rf_type = (rf.type if 'type' in rf else rf) if rf is mapping else rf -%}
+{%- if rf_type == 'json_object' -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'response-format') }}<|sep|>The system is invoked with `response_format=json_object`.
+Your response must be raw JSON data without markdown code blocks (```json) or any additional formatting.<|close|>message<|sep|><|end_of_msg|>
+{%- elif rf_type == 'json_schema' -%}
+    {%- set js = (rf.json_schema if 'json_schema' in rf else none) if rf is mapping else none -%}
+    {%- set derived = (js.schema if 'schema' in js else (js.json_schema if 'json_schema' in js else js)) if js is mapping else js -%}
+    {%- set schema = response_schema if response_schema is defined and response_schema is not none else derived -%}
+<|open|>message{{ attr('role', 'system') }}{{ attr('type', 'response-format') }}<|sep|>The system is invoked with `response_format=json_schema`.
+Your response must be raw JSON data without markdown code blocks (```json) or any additional formatting.
+The JSON data must match the following schema:
+```json
+{{ schema | tojson(sort_keys=true, separators=(',', ':')) }}
+```<|close|>message<|sep|><|end_of_msg|>
+{%- endif -%}
+{%- if add_generation_prompt -%}
+<|open|>message{{ attr('role', 'assistant') }}<|sep|><|open|>{{ 'think' if thinking else 'response' }}<|sep|>
+{%- endif -%}

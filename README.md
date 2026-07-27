@@ -164,6 +164,32 @@ and reproduce against the templates live on the Hub as of this writing.
 `unsloth/gpt-oss-20b` ships the same file with that guard block deleted rather
 than corrected, and scores 67% — the difference one line makes.
 
+### Kimi K3 ships no chat template at all
+
+K3 has no `chat_template.jinja` and no `chat_template` key. The prompt format is
+22KB of Python reachable only through `trust_remote_code=True`, so anything that
+renders from `tokenizer.chat_template` — llama.cpp, GGUF metadata, servers that do
+not import the model's Python — gets `None`.
+
+That makes K3 the one model in the corpus where a template can be checked for
+*equivalence* rather than only for the properties a prompt must satisfy: the
+reference renderer is importable, stdlib-only and side-effect free, so it can be
+driven as an oracle with no weights and no GPU.
+
+[`findings/kimi-k3/`](findings/kimi-k3/) has the result: a Jinja template that is
+byte-exact with `apply_chat_template` across 24,000 randomised conversations, under
+`transformers` and under llama.cpp's minja (verified by a compiled binary, not
+assumed), with the one irreducible gap documented — no Jinja template can parse a
+JSON string, so tool `arguments` arriving as a string fall back to the same block
+the reference emits for arguments it could not parse.
+
+The community port that appeared on the Hub hours after release is byte-exact on
+**0 of 1176** conversations that declare tools, and attaches parallel tool results
+to the wrong tool when they return out of call order. It scores 294/294 here with
+no findings, which is the honest limit of property checking:
+[`compare_hub.py`](findings/kimi-k3/compare_hub.py) is what separates well-formed
+from correct, and it only works because K3 shipped the reference.
+
 ## Properties
 
 Each is config-free. Nothing is keyed to a model family, so a finding cannot be an

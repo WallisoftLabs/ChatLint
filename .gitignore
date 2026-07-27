@@ -18,4 +18,14 @@ outreach/
 
 # Fetched template revisions, reproducible via chatlint/history.py
 chatlint/_cache/
-findings/
+
+# Local analysis. The Kimi K3 case is published, the launch drafts are not.
+findings/*
+!findings/kimi-k3/
+# Third-party files the verifiers fetch at a pinned revision and sha256-check.
+# Redistributing them here would make the repo the source of truth for someone
+# else's code, which is exactly what the pinning is meant to avoid.
+findings/kimi-k3/_*
+# PR drafts carry notes on how to approach the maintainers. The findings they are
+# based on are public; the notes about the people are not.
+findings/kimi-k3/*-PR.md

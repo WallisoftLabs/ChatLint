@@ -20,6 +20,7 @@ manufacture false findings, and one bad row discredits the whole board.
 
 from __future__ import annotations
 
+import functools
 import html
 import json
 import re
@@ -83,7 +84,9 @@ def _close_candidates(token: str) -> list[str]:
     out: list[str] = []
     if token.startswith("<|") and token.endswith("|>"):
         body = token[2:-2]
-        for a, b in (("start", "end"), ("begin", "end"), ("bos", "eos")):
+        # `open`/`close` is Kimi K3's convention: `<|open|>message ... <|close|>message`,
+        # where the tag name follows the marker instead of living inside it.
+        for a, b in (("start", "end"), ("begin", "end"), ("bos", "eos"), ("open", "close")):
             if a in body:
                 out.append(f"<|{body.replace(a, b)}|>")
     elif token.startswith("<|") and token.endswith(">"):
@@ -127,13 +130,66 @@ def _counts(text: str, pair: tuple[str, str]) -> tuple[int, int]:
     return len(_open_pattern(o).findall(text)), text.count(c)
 
 
+def _nesting_depth(text: str, pair: tuple[str, str]) -> int:
+    """How deeply one marker pair nests in a rendered transcript.
+
+    A flat format returns 1. Kimi K3 nests `message > tools > call > argument`
+    under a single `<|open|>`/`<|close|>` pair, and its generation prompt opens
+    `message` then `think`, so it legitimately leaves two markers dangling.
+    """
+    o, c = pair
+    combined = re.compile(f"({_open_pattern(o).pattern})|({re.escape(c)})")
+    depth = deepest = 0
+    for match in combined.finditer(text):
+        depth += 1 if match.group(1) else -1
+        deepest = max(deepest, depth)
+    return deepest
+
+
+@functools.lru_cache(maxsize=128)
+def _format_depths(template: Template) -> dict[tuple[str, str], int]:
+    """Deepest nesting a renderer reaches for each pair, across every shape.
+
+    Nesting is a property of the format, not of one conversation: a shape with no
+    assistant turn never exercises it, so `system_only` renders Kimi K3 as flat
+    even though the format nests four deep. Judging the generation prompt on
+    per-shape evidence alone would fail a correct renderer on exactly those
+    shapes.
+
+    Consulted only when a shape is about to fail the dangling check, since that is
+    the only time the cheap per-shape depth is not already sufficient.
+
+    Only transcripts that balance count. A template that never closes a turn shows
+    a depth equal to its turn count, which would let it license its own defect.
+
+    Renders through the object it was given rather than recompiling its source, so
+    a renderer that is not a Jinja string -- K3's Python builder, driven directly
+    -- is measured by what it actually emits.
+    """
+    from .shapes import all_shapes
+
+    pairs = discover_pairs(template.source)
+    depths = dict.fromkeys(pairs, 0)
+    for shape in all_shapes():
+        out, err = Rendering(template, shape).final(add_generation_prompt=False)
+        if err:
+            continue
+        for pair in pairs:
+            opens, closes = _counts(out, pair)
+            if opens == closes:
+                depths[pair] = max(depths[pair], _nesting_depth(out, pair))
+    return depths
+
+
 def check_marker_balance(template: Template, shape: Shape, rendering: Rendering | None = None) -> Result:
     """Every open marker must be closed exactly once.
 
     Rendered without a generation prompt a transcript is complete, so opens must
     equal closes. That is the load-bearing check and it needs no assumption about
-    how a template marks turns. With a generation prompt, at most one marker may
-    dangle open, and closes may never outnumber opens.
+    how a template marks turns. With a generation prompt a template may leave open
+    only the turn the model is about to fill: one marker for a flat format, or as
+    many as the format nests for one like Kimi K3, whose generation prompt opens
+    `message` and then `think` inside it. Closes may never outnumber opens.
 
     Deliberately does not require that a generation prompt dangle. Llama 3,
     DeepSeek-R1 and Mistral terminate a turn with a single token rather than
@@ -174,15 +230,27 @@ def check_marker_balance(template: Template, shape: Shape, rendering: Rendering 
                 f"{pair[0]} .. {pair[1]}: complete transcript has {o_c} opens vs "
                 f"{c_c} closes ({kind}, {abs(o_c - c_c)})"
             )
-        # A generation prompt may leave at most the one turn the model is about to
-        # fill open. It may never contain more closes than opens.
+            # How many markers the generation prompt leaves open is not
+            # independently meaningful once the transcript itself is unbalanced:
+            # the count above already carries into it, so judging it too charges
+            # one defect twice. Across the corpus every such finding was shadowed
+            # by the line above, and none was ever the only evidence.
+            continue
+
+        # A generation prompt may leave open only the turn the model is about to
+        # fill. For a flat format that is one marker; for a nested one it is how
+        # deep the format nests, since opening a turn means opening its enclosing
+        # markers too. It may never contain more closes than opens.
         slack = o_o - c_o
+        allowed = max(1, _nesting_depth(closed, pair))
+        if slack > allowed:
+            allowed = max(allowed, _format_depths(template).get(pair, 0))
         if slack < 0:
             problems.append(f"{pair[0]} .. {pair[1]}: generation prompt has {-slack} more closes than opens")
-        elif slack > 1:
+        elif slack > allowed:
             problems.append(
                 f"{pair[0]} .. {pair[1]}: generation prompt leaves {slack} markers open, "
-                "at most 1 may dangle"
+                f"at most {allowed} may dangle"
             )
 
     if problems:
