@@ -9,8 +9,9 @@ dist/
 build/
 node_modules/
 
-# Carries HF_TOKEN
+# Carry credentials
 .env
+.pypirc
 
 # Fetched template revisions, reproducible via chatlint/history.py
 chatlint/_cache/
