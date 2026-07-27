@@ -1,4 +1,16 @@
-![ChatSpec logo](images/chatspec_logo_text.svg)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dimondevceo/ChatSpec/main/images/chatspec_logo_text_white.svg">
+    <img alt="ChatSpec" src="https://raw.githubusercontent.com/dimondevceo/ChatSpec/main/images/chatspec_logo_text.svg" width="520">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/dimondevceo/ChatSpec/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dimondevceo/ChatSpec/ci.yml?branch=main&label=tests&style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="License" src="https://img.shields.io/github/license/dimondevceo/ChatSpec?style=for-the-badge&color=0a0a0b"></a>
+  <a href="https://github.com/dimondevceo"><img alt="Author" src="https://img.shields.io/badge/author-dimondevceo-0a0a0b?style=for-the-badge&logo=github"></a>
+  <img alt="Python" src="https://img.shields.io/badge/python-3.10%2B-0a0a0b?style=for-the-badge&logo=python&logoColor=white">
+</p>
 
 # ChatSpec
 
