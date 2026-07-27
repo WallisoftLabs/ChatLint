@@ -138,7 +138,7 @@ it crashes on every tool-calling shape in the suite. The cause is one line:
 The guard asks whether the message *has* a `content` key. The body then runs a
 substring match against its *value*. An assistant message that only calls tools
 has `content: null` — that is what the OpenAI API returns, and gpt-oss is
-OpenAI's model in OpenAI's own harmony format — so the key is present, the guard
+OpenAI's model in OpenAI's own harmony format, so the key is present, the guard
 passes, and `"..." in None` raises `TypeError`. Omitting the key renders fine.
 Sending `""` renders fine. Only the spec-compliant form fails. Writing the guard
 as `{%- if message.content %}` fixes it.
