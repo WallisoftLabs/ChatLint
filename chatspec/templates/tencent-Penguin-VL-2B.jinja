@@ -1,0 +1,56 @@
+
+{%- set identifier = 'im' %}
+{% for message in messages %}
+    {% if message['role'] == 'stream' %}
+        {% set identifier = 'stream' %}
+    {% else %}
+        {% set identifier = 'im' %}
+    {% endif %}
+    {% if message['role'] is not none %}
+        {{- '<|' + identifier + '_start|>' + message['role'] + '
+' -}}
+    {% endif %}
+    {% if message['content'] is string %}
+        {{- message['content'] + '<|' + identifier + '_end|>
+' -}}
+    {% else %}
+        {% for content in message['content'] %}
+            {% if content['type'] == 'image' or 'image' in content or 'image_url' in content %}
+                {% if 'time' in content %}
+                    {{- 'Time ' + content['time'] | round(1) | string + 's: ' -}}
+                {% endif %}
+                {{- image_token + '
+' -}}
+            {% elif content['type'] == 'video' or 'video' in content or 'video_url' in content %}
+                {% for i in range(content['num_frames']) %}
+                    {% if 'timestamps' in content and content['timestamps']|length > 0 %}
+                        {{- 'Time ' + content['timestamps'][i] | round(1) | string + 's:' -}}
+                    {% endif %}
+                    {% if i < content['num_frames'] - 1 %}
+                        {{- image_token + ',' -}}
+                    {% else %}
+                        {{- image_token + '
+' -}}
+                    {% endif %}
+                {% endfor %}
+            {% elif content['type'] == 'text' or 'text' in content %}
+                {{- content['text'] -}}
+            {% endif %}
+        {% endfor %}
+        {% if message['role'] is not none %}
+            {{- '<|' + identifier + '_end|>
+' -}}
+        {% endif %}
+    {% endif %}
+{% endfor %}
+{% if add_generation_prompt %}
+    {{- '<|im_start|>assistant
+' -}}
+    {% if not add_think_prompt %}
+        {{- '<think>
+
+</think>
+
+' -}}
+    {% endif %}
+{% endif %}

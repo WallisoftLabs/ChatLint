@@ -1,0 +1,18 @@
+{% for message in messages %}
+{% if message["role"] == "system" %}
+System:
+{{ message["content"] | trim }}
+
+{% elif message["role"] == "user" %}
+User:
+{{ message["content"] | trim }}
+
+{% elif message["role"] == "assistant" %}
+Assistant:
+{{ message["content"] | trim }}{{ eos_token }}
+
+{% endif %}
+{% endfor %}
+{% if add_generation_prompt %}
+Assistant:
+{% endif %}

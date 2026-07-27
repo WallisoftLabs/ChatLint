@@ -1,0 +1,75 @@
+{%- if bos_token is defined and bos_token %}
+    {{- bos_token }}
+{%- endif %}
+{%- set intro %}
+The following is a conversation between a curious human and AI assistant. 당신은 Kakao에서 개발된 인공지능 언어모델이고 이름은 kanana입니다.
+Knowledge Cutoff Date: June30, 2024.
+Capabilities and Limitations:
+   - I cannot search for external content such as weather, news, or the current date and time.
+   - If a URL is provided, I cannot access it directly. Insteaed, please copy and provide the relevant content for me to process.
+{%- endset %}
+{{ intro }}
+{{- '
+' }}
+{%- for message in messages %}
+    {%- if message['role'] == 'system' %}
+        {%- if message['content'] is string %}
+            {{- message['content'] }}
+        {%- else %}
+            {% for content_item in message['content'] %}
+                {% if content_item['type'] == 'text' %}
+                    {{- content_item['text'] }}
+                {% endif %}
+            {% endfor %}            
+        {%- endif %}
+    {%- elif message['role'] == 'user' %}
+        {%- if message['content'] is string %}
+            {{- 'Human: ' -}}
+            {{- message['content'] }}
+        {%- else %}
+            {% set ns = namespace(has_images=false, has_text=false) %}
+            {% for content_item in message['content'] %}
+                {% if content_item['type'] in ['image', 'image_url'] %}
+                    {% set ns.has_images = true %}
+                {% elif content_item['type'] == 'text' %}
+                    {% set ns.has_text = true %}
+                {% endif %}
+            {% endfor %}
+            {% if ns.has_images %}
+                {{- 'Human: ' -}}
+                {% for content_item in message['content'] %}
+                    {% if content_item['type'] in ['image', 'image_url'] %}
+                        {{- '<image>' }}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            {% if ns.has_text %}
+                {{- 'Human: ' -}}
+                {% for content_item in message['content'] %}
+                    {% if content_item['type'] == 'text' %}
+                        {{- content_item['text'] }}
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+        {%- endif %}
+    {%- elif message['role'] == 'assistant' %}
+        {{- 'AI: ' -}}
+        {%- if message['content'] is string %}
+            {{- message['content'] + eos_token }}
+        {%- else %}
+            {% for content_item in message['content'] %}
+                {% if content_item['type'] == 'text' %}
+                    {{- content_item['text'] }}
+                {% endif %}
+            {% endfor %}
+        {%- endif %}
+    {%- endif %}
+    {%- if not loop.last %}
+        {{- '
+' }}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '
+AI: ' }}
+{%- endif %}

@@ -1,0 +1,9 @@
+{%- set ns = namespace(sys='') -%}{%- for message in messages -%}{%- if message['role'] == 'system' -%}{%- set ns.sys = (message['content'] | trim) -%}{%- elif message['role'] == 'user' -%}{%- set instr = (message['content'] | trim) -%}{%- if ns.sys -%}{%- set instr = ns.sys + '
+
+' + instr -%}{%- set ns.sys = '' -%}{%- endif -%}{{- 'Below is an instruction that describes a task. Write a response that appropriately completes the request.
+
+### Instruction:
+' + instr + '
+
+### Response:
+' -}}{%- elif message['role'] == 'assistant' -%}{{- ' ' + (message['content'] | trim) + '<|endoftext|>' -}}{%- endif -%}{%- endfor -%}

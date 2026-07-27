@@ -1,0 +1,4 @@
+{% for message in messages %}{% if message['role'] == 'system' %}<system>{{ message['content'] }}</system>
+{% elif message['role'] == 'user' %}<user>{{ message['content'] }}</user>
+{% elif message['role'] == 'assistant' %}<assistant>{{ message['content'] }}</assistant>
+{% endif %}{% endfor %}<assistant>

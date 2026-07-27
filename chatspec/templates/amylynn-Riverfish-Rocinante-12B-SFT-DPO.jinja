@@ -1,0 +1,13 @@
+{% if 'role' in messages[0] %}{{ bos_token }}{{ 'You are a helpful assistant to the user
+' }}{% for message in messages %}{% if message['role'] == 'system' %}{{ '>>> Persona/Character Info:
+' + message['content'] + '
+
+' }}{% elif message['role'] == 'user' %}{{ '>>> User: ' + message['content'] + '
+' }}{% elif message['role'] == 'assistant' %}{{ '>>> Assistant: ' + message['content'] + eos_token + '
+' }}{% endif %}{% endfor %}{% if add_generation_prompt %}{{ '>>> Assistant: ' }}{% endif %}{% else %}{{ bos_token }}{{ 'You are a helpful assistant to the user
+' }}{% for message in messages %}{% if message['from'] == 'system' %}{{ '>>> Persona/Character Info:
+' + message['value'] + '
+
+' }}{% elif message['from'] == 'human' %}{{ '>>> User: ' + message['value'] + '
+' }}{% elif message['from'] == 'gpt' %}{{ '>>> Assistant: ' + message['value'] + eos_token + '
+' }}{% endif %}{% endfor %}{% if add_generation_prompt %}{{ '>>> Assistant: ' }}{% endif %}{% endif %}

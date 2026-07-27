@@ -1,0 +1,103 @@
+{%- macro render_content(content, is_system_content=false) -%}
+    {%- if content is string -%}
+        {{- content -}}
+    {%- elif content is iterable and content is not mapping -%}
+        {%- for item in content -%}
+            {%- if item is string -%}
+                {{- item -}}
+            {%- elif item is mapping and (
+                'image' in item
+                or 'image_url' in item
+                or ('type' in item and item['type'] == 'image')
+            ) -%}
+                {{- raise_exception('This Qwen2.5 text model cannot process images.') -}}
+            {%- elif item is mapping and (
+                'video' in item
+                or ('type' in item and item['type'] == 'video')
+            ) -%}
+                {{- raise_exception('This Qwen2.5 text model cannot process videos.') -}}
+            {%- elif item is mapping and 'text' in item -%}
+                {{- item['text'] -}}
+            {%- else -%}
+                {{- raise_exception('Unexpected item type in content.') -}}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- elif content is mapping and 'text' in content -%}
+        {{- content['text'] -}}
+    {%- elif content is none or content is undefined -%}
+        {{- '' -}}
+    {%- else -%}
+        {{- raise_exception('Unexpected content type.') -}}
+    {%- endif -%}
+{%- endmacro -%}
+
+{%- if not messages -%}
+    {{- raise_exception('No messages provided.') -}}
+{%- endif -%}
+
+{%- set has_system = messages[0]['role'] == 'system' -%}
+{%- if has_system -%}
+    {%- set system_content = render_content(messages[0]['content'], true) | trim -%}
+{%- else -%}
+    {%- set system_content = 'You are Qwen, created by Alibaba Cloud. You are a helpful assistant.' -%}
+{%- endif -%}
+
+{{- '<|im_start|>system\n' + system_content -}}
+{%- if tools is defined and tools and tools is iterable and tools is not mapping -%}
+    {{- '\n\n# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>' -}}
+    {%- for tool in tools -%}
+        {{- '\n' -}}
+        {{- tool | tojson -}}
+    {%- endfor -%}
+    {{- '\n</tools>\n\nFor each function call, return a JSON object with the function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{"name": <function-name>, "arguments": <args-json-object>}\n</tool_call>' -}}
+{%- endif -%}
+{{- '<|im_end|>\n' -}}
+
+{%- for message in messages -%}
+    {%- set role = message['role'] -%}
+    {%- if role == 'system' and loop.first -%}
+    {%- elif role == 'user' or role == 'system' -%}
+        {%- set content = render_content(message['content'], role == 'system') | trim -%}
+        {{- '<|im_start|>' + role + '\n' + content + '<|im_end|>\n' -}}
+    {%- elif role == 'assistant' -%}
+        {%- set content = render_content(message['content']) | trim -%}
+        {{- '<|im_start|>assistant' -}}
+        {%- if content -%}
+            {{- '\n' + content -}}
+        {%- endif -%}
+        {%- if message['tool_calls'] is defined and message['tool_calls'] and message['tool_calls'] is iterable and message['tool_calls'] is not mapping -%}
+            {%- for raw_tool_call in message['tool_calls'] -%}
+                {%- if raw_tool_call['function'] is defined -%}
+                    {%- set tool_call = raw_tool_call['function'] -%}
+                {%- else -%}
+                    {%- set tool_call = raw_tool_call -%}
+                {%- endif -%}
+                {{- '\n<tool_call>\n{"name": "' -}}
+                {{- tool_call['name'] -}}
+                {{- '", "arguments": ' -}}
+                {%- if tool_call['arguments'] is string -%}
+                    {{- tool_call['arguments'] -}}
+                {%- else -%}
+                    {{- tool_call['arguments'] | tojson -}}
+                {%- endif -%}
+                {{- '}\n</tool_call>' -}}
+            {%- endfor -%}
+        {%- endif -%}
+        {{- '<|im_end|>\n' -}}
+    {%- elif role == 'tool' -%}
+        {%- set content = render_content(message['content']) | trim -%}
+        {%- if loop.previtem is undefined or loop.previtem['role'] != 'tool' -%}
+            {{- '<|im_start|>user' -}}
+        {%- endif -%}
+        {{- '\n<tool_response>\n' + content + '\n</tool_response>' -}}
+        {%- if loop.last or loop.nextitem['role'] != 'tool' -%}
+            {{- '<|im_end|>\n' -}}
+        {%- endif -%}
+    {%- else -%}
+        {{- raise_exception('Unexpected message role: ' + role) -}}
+    {%- endif -%}
+{%- endfor -%}
+
+{%- if add_generation_prompt -%}
+    {{- '<|im_start|>assistant\n' -}}
+{%- endif -%}

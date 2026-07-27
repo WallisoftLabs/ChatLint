@@ -1,0 +1,2 @@
+A chat between a human and an artificial intelligence bot. The bot gives helpful, detailed, and polite answers to the human's questions.
+{% for message in messages %}{% set content = message['content'] %}{% if message['role'] == 'user' %}{{ '|Human|: ' + content + '\n|Bot|: ' }}{% elif message['role'] == 'assistant' %}{{ content + '<|endoftext|>\n' }}{% endif %}{% endfor %}

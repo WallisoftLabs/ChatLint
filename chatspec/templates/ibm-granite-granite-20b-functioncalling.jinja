@@ -1,0 +1,14 @@
+{% set function_str = messages.get('functions_str', {}) %}
+{% set query = messages['query'] %}
+{% set sys_prompt = 'You are a helpful assistant with access to the following function calls. Your task is to produce a sequence of function calls necessary to generate response to the user utterance. Use the following function calls as required. ' %}
+{% set funcstr = function_str|join('
+') %}
+{{ 'SYSTEM: ' + sys_prompt + '
+<|function_call_library|>
+' + funcstr + '
+
+If none of the functions are relevant or the given question lacks the parameters required by the function, please output "<function_call> {"name": "no_function", "arguments": {}}".
+
+USER: ' + query}}
+{% if add_generation_prompt %}
+{{ 'ASSISTANT:' }}{% endif %}

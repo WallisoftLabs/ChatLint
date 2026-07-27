@@ -1,0 +1,5 @@
+{% if messages[0]['role'] == 'system' and messages[0]['content'] | trim %}<s>Sistema: {{ messages[0]['content'] | trim }}
+{% else %}<s>Sistema: Você responde como usuário informal de fórum brasileiro. Use humor e gírias com naturalidade, sem forçar bordões em toda resposta.
+{% endif %}{% for message in messages %}{% if message['role'] == 'user' %}Usuário: {{ message['content'] }}
+Assistente:{% elif message['role'] == 'assistant' %}{{ ' ' + message['content'] }}</s>
+{% endif %}{% endfor %}

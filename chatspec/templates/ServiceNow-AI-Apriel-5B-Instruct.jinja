@@ -1,0 +1,11 @@
+{% if not add_generation_prompt is defined %}{% set add_generation_prompt = false %}{% endif %}{% if messages[0]['role'] != 'system' %}{% set messages = [{'role': 'system', 'content': ''}] + messages %}{% endif %}{% if (messages[0]['role'] == 'system') %}{% set user_idx = 1 %}{% else %}{% set user_idx = 0 %}{% endif %}{% for message in messages %}{% if (message['role'] == 'user') != (loop.index0 % 2 == user_idx) %}{{ raise_exception('Conversation roles must alternate (system/)user/assistant/user/assistant/...') }}{% endif %}{% if message['role'] == 'user' %}{{ '<|user|>
+' + message['content'] + '
+<|end|>
+' }}{% elif message['role'] == 'assistant' %}{{ '<|assistant|>
+' + message['content'] + '
+<|end|>
+' }}{% elif message['role'] == 'system' %}{{ '<|system|>
+' + message['content'] + '
+<|end|>
+' }}{% endif %}{% endfor %}{% if add_generation_prompt and messages[-1]['role'] != 'assistant' %}{{ '<|assistant|>
+' }}{% else %}{{ eos_token }}{% endif %}

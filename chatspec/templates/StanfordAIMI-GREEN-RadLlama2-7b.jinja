@@ -1,0 +1,15 @@
+{% for message in messages %}
+{% if message['from'] == 'human' %}
+{{ '<|user|>
+' + message['value'] + eos_token }}
+{% elif message['from'] == 'system' %}
+{{ '<|system|>
+' + message['value'] + eos_token }}
+{% elif message['from'] == 'gpt' %}
+{{ '<|assistant|>
+'  + message['value'] + eos_token }}
+{% endif %}
+{% if loop.last and add_generation_prompt %}
+{{ '<|assistant|>' }}
+{% endif %}
+{% endfor %}

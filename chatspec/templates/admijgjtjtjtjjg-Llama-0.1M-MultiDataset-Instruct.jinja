@@ -1,0 +1,1 @@
+{% for message in messages %}{% if message['role'] == 'user' %}{{ '[INST] ' + message['content'] + ' [/INST]' }}{% elif message['role'] == 'system' %}{{ '<<SYS>>\n' + message['content'] + '\n<</SYS>>\n' }}{% else %}{{ message['content'] + '\n' }}{% endif %}{% endfor %}

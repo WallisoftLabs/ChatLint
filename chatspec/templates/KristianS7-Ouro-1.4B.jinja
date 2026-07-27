@@ -1,0 +1,26 @@
+{%- if messages[0]['role'] == 'system' -%}
+{{- '<|im_start|>system
+' + messages[0]['content'] + '<|im_end|>
+' }}
+{%- else -%}
+{{- '<|im_start|>system
+You are a helpful assistant.<|im_end|>
+' }}
+{%- endif -%}
+{%- for message in messages -%}
+{%- if message['role'] == 'system' and loop.first -%}
+{# Skip #}
+{%- elif message['role'] == 'assistant' -%}
+{{- '<|im_start|>assistant
+' }}{% generation %}{{- message['content'] }}{% endgeneration %}{{- '<|im_end|>
+' }}
+{%- else -%}
+{{- '<|im_start|>' + message['role'] + '
+' + message['content'] + '<|im_end|>
+' }}
+{%- endif -%}
+{%- endfor -%}
+{%- if add_generation_prompt -%}
+{{- '<|im_start|>assistant
+' }}
+{%- endif -%}

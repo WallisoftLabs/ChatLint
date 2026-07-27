@@ -1,0 +1,6 @@
+{% for message in messages %}{% if message['role'] == 'assistant' %}<|assistant|>
+{% generation %}{{ message['content'] }}{{ eos_token }}{% endgeneration %}
+{% else %}<|{{ message['role'] }}|>
+{{ message['content'] }}{{ eos_token }}
+{% endif %}{% endfor %}{% if add_generation_prompt %}<|assistant|>
+{% endif %}

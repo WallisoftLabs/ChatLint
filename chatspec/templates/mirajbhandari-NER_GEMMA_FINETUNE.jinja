@@ -1,0 +1,7 @@
+{% for message in messages %}
+<mstart>{{ message['role'] }}
+{{ message['content'] }}<mend>
+{% endfor %}
+{% if add_generation_prompt %}
+<mstart>assistant
+{% endif %}

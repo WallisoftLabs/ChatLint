@@ -1,0 +1,7 @@
+{{ bos_token }}{%- if messages[0]['role'] == 'system' -%}{% set loop_messages = messages[1:] %}{%- else -%}{% set loop_messages = messages %}{% endif %}System: This is a chat between a user and an artificial intelligence assistant. The assistant gives helpful, detailed, and polite answers to the user's questions based on the context. The assistant should also indicate when the answer cannot be found in the context.
+
+{% for message in loop_messages %}{%- if message['role'] == 'user' -%}User: {{ message['content'].strip() + '
+
+' }}{%- else -%}Assistant: {{ message['content'].strip() + '
+
+' }}{%- endif %}{% if loop.last and message['role'] == 'user' %}Assistant:{% endif %}{% endfor %}

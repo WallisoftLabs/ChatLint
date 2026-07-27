@@ -1,0 +1,6 @@
+{{ bos_token }}{% for m in messages %}{% if m['role'] == 'system' %}{{ m['content'] + '
+
+' }}{% elif m['role'] == 'user' %}{{ m['content'] + '
+' }}{% elif m['role'] == 'assistant' %}{{ m['content'] + '
+
+' }}{% endif %}{% endfor %}

@@ -1,0 +1,13 @@
+{{- bos_token }}
+{%- for message in messages %}
+    {%- if message['role'] == 'system' %}
+        {{- '<s>system\n' + message['content'] + '</s>\n' }}
+    {%- elif message['role'] == 'user' %}
+        {{- '<s>user\n' + message['content'] + '</s>\n' }}
+    {%- elif message['role'] == 'assistant' %}
+        {{- '<s>assistant\n' + message['content'] + '</s>\n' }}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<s>assistant\n' }}
+{%- endif %}

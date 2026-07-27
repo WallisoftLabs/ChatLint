@@ -1,0 +1,7 @@
+{{'<extra_id_0>System'}}{% for message in messages %}{% if message['role'] == 'system' %}{{'
+' + message['content'].strip()}}{% endif %}{% endfor %}{{'
+'}}{% for message in messages %}{% if message['role'] == 'user' %}{{ '
+<extra_id_1>User
+' + message['content'].strip() + '
+<extra_id_1>Assistant
+' }}{% elif message['role'] == 'assistant' %}{{ message['content'].strip() }}{% endif %}{% endfor %}

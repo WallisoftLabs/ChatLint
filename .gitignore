@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+# Carries HF_TOKEN
+.env
+
+# Fetched template revisions, reproducible via chatspec/history.py
+chatspec/_cache/

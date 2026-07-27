@@ -1,0 +1,60 @@
+{#
+  Hy-Embodied-VLM-1.0 unified chat template
+
+  Toggles between chain-of-thought "think" mode and direct "no-think" mode via
+  the `enable_thinking` kwarg (Qwen3 convention).
+
+    enable_thinking=True  (default) → emit '<think>' (model does CoT then answers)
+    enable_thinking=False           → emit '<think></think>' (model answers directly)
+
+  We deliberately do NOT use `reasoning_effort` as the kwarg name. vLLM prior to
+  v0.22 has a top-level `request.reasoning_effort` field (defaults to None) that
+  silently overwrites `chat_template_kwargs["reasoning_effort"]` at request
+  parsing time (fixed by vllm-project/vllm#43401). Using `enable_thinking`
+  side-steps that clobber entirely.
+
+  Usage (OpenAI-compatible client):
+    client.chat.completions.create(
+        model="hy_a3b",
+        messages=[...],
+        extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+    )
+
+  The prompt-side tokens (`reasoning_effort:high` / `reasoning_effort:no_think`
+  in the system prefix + `<think>` / `<think></think>` at the assistant prefix)
+  are unchanged from the M4-validated split templates
+  (chat_template.jinja fb335d + chat_template_nothink.jinja bee6957) — so
+  model behaviour is byte-equivalent to the evaluation-time posture.
+#}
+{%- set bos_token = '<｜hy_begin▁of▁sentence｜>' %}
+{%- set user_token = '<｜hy_User｜>' %}
+{%- set assistant_token = '<｜hy_Assistant｜>' %}
+{%- set reasoning_mode_token = '<｜reasoning_mode｜>' %}
+{%- set image_start_token = '<｜hy_image▁start｜>' %}
+{%- set image_pad_token = '<｜hy_image▁pad｜>' %}
+{%- set image_end_token = '<｜hy_image▁end｜>' %}
+{%- if enable_thinking is not defined %}
+{%-   set enable_thinking = true %}
+{%- endif %}
+{{- bos_token }}
+{{- reasoning_mode_token + 'reasoning_effort:' + ('high' if enable_thinking else 'no_think') }}
+{%- for message in messages %}
+{%- if message['role'] == 'user' %}
+{{- user_token }}
+{%- if message['content'] is string %}
+{{- message['content'] }}
+{%- else %}
+{%- for item in message['content'] %}
+{%- if 'image' in item or 'image_url' in item or item.type == 'image' %}
+{{- image_start_token + image_pad_token + image_end_token }}
+{%- elif 'text' in item %}
+{{- item.text }}
+{%- endif %}
+{%- endfor %}
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+{{- assistant_token + '<think>' }}
+{%- if not enable_thinking %}
+{{- '</think>' }}
+{%- endif %}

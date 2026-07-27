@@ -1,0 +1,34 @@
+{{ bos_token }}{% for message in messages %}
+{% set role = message['role'] %}
+{% if role == 'tools' %}
+{% set role = 'tool:schemas' %}
+{% elif role == 'execute' %}
+{% set role = 'tool:execute' %}
+{% elif role == 'response' %}
+{% set role = 'tool:results' %}
+{% endif %}
+{% set content = message['content'] | trim + '<|cos|>' %}
+{% if role == 'system' %}
+{% set content = '<|role:begin|>system<|role:end|>
+' + content %}
+{% elif role == 'user' %}
+{% set content = '<|role:begin|>user<|role:end|>
+' + content %}
+{% elif role == 'assistant' %}
+{% set content = '<|role:begin|>assistant<|role:end|>
+' + content %}
+{% elif role == 'tool:schemas' %}
+{% set content = '<|role:begin|>tools<|role:end|>
+' + content %}
+{% elif role == 'tool:execute' %}
+{% set content = '<|role:begin|>assistant<|role:end|>
+<|tool:execute|>' + content %}
+{% elif role == 'tool:results' %}
+{% set content = '<|role:begin|>user<|role:end|>
+<|tool:results|>' + content %}
+{% endif %}
+{{ content }}
+{% if loop.last and add_generation_prompt %}
+{{ '<|role:begin|>assistant<|role:end|>' }}
+{% endif %}
+{% endfor %}

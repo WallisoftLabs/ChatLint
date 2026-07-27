@@ -1,0 +1,32 @@
+{% set vars = namespace(prefix='', images=[], texts=[], payload_count=0) %}
+{%- for message in messages -%}
+    {%- if message['role'] == 'system' -%}
+        {%- if message['content'] is string -%}
+            {%- set vars.prefix = message['content'] %}
+        {%- else -%}
+            {%- for content in message['content'] -%}
+                {%- if content['type'] == 'text' -%}
+                    {%- set vars.prefix = content['text'] %}
+                {%- endif -%}
+            {%- endfor -%}
+        {%- endif -%}
+    {%- else -%}
+        {%- set vars.payload_count = vars.payload_count + 1 %}
+        {%- if message['role'] == 'query' -%}
+        {%- set vars.prefix = 'query: ' %}
+        {%- elif message['role'] == 'document' -%}
+            {%- set vars.prefix = 'passage: ' %}
+        {%- endif -%}
+        {%- for content in message['content'] -%}
+            {%- if content['type'] == 'text' -%}
+                {%- set vars.texts = vars.texts + [content['text']] %}
+            {%- elif content['type'] == 'image' -%}
+                {%- set vars.images = vars.images + ['<image> '] %}
+            {%- endif -%}
+        {%- endfor -%}
+    {%- endif -%}
+{%- endfor -%}
+{%- if vars.payload_count != 1 -%}
+    {{ raise_exception('Llama Nemotron VL embedding template expects exactly one non-system message per embedding input; system messages are reserved for task prefixes') }}
+{%- endif -%}
+{{- bos_token }}{{ vars.prefix }}{{ (vars.images + vars.texts) | join('') }}

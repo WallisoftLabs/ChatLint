@@ -1,0 +1,2 @@
+{% for message in messages %}{{ message['role'].capitalize() }}: {{ message['content'] }}{{ eos_token }}
+{% endfor %}

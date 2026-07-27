@@ -1,0 +1,3 @@
+{% for message in messages %}{% if (message['role'] == 'system')%}{{ '' }}{% elif (message['role'] == 'user')%}{{ '### Problem: ' + message['content'] + '
+' }}{% elif (message['role'] == 'assistant')%}{{ '### Solution: ' + message['content'] + '
+' }}{% endif %}{% if loop.last and message['role'] == 'user' and add_generation_prompt %}{{ '### Solution: ' }}{% endif %}{% endfor %}

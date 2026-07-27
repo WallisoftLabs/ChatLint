@@ -1,0 +1,39 @@
+# Drop this into a model repo to gate chat template changes.
+#
+# The commit that broke Gemma 4 tool calling for 96 days would have failed this
+# job. It was titled "fix: prefix-preserving tool calls + dialog compliance".
+name: chat template
+
+on:
+  pull_request:
+    paths:
+      - "**/chat_template.jinja"
+      - "**/tokenizer_config.json"
+  push:
+    paths:
+      - "**/chat_template.jinja"
+      - "**/tokenizer_config.json"
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ChatSpec
+        run: pip install chatspec
+
+      - name: Check chat templates
+        run: |
+          shopt -s globstar nullglob
+          templates=(**/chat_template.jinja)
+          if [ ${#templates[@]} -eq 0 ]; then
+            echo "no chat_template.jinja found; nothing to check"
+            exit 0
+          fi
+          chatspec check "${templates[@]}"

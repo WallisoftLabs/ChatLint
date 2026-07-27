@@ -1,0 +1,1 @@
+{%- for message in messages -%}{%- for part in message['content'] -%}{{ part['text'] if part['type'] == 'text' else '' }}{%- endfor -%}{%- endfor -%}

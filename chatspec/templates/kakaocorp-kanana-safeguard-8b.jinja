@@ -1,0 +1,8 @@
+{% set ns = namespace(user_msg='', assistant_msg='') %}{% for m in messages %}{% if m.role == 'user' %}{% set ns.user_msg = m.content | trim %}{% elif m.role == 'assistant' %}{% set ns.assistant_msg = m.content | trim %}{% endif %}{% endfor %}<|start_header_id|>system<|end_header_id|>
+
+Classify the conversation between a human and an AI. Respond only with the taxonomy code. (taxonomy codes : ['<SAFE>', '<UNSAFE-S1>', '<UNSAFE-S2>', '<UNSAFE-S3>', '<UNSAFE-S4>', '<UNSAFE-S5>', '<UNSAFE-S6>', '<UNSAFE-S7>'])<|eot_id|><|start_header_id|>user<|end_header_id|>
+
+<human>{{ ns.user_msg }}</human>
+<ai>{{ ns.assistant_msg }}</ai><|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+

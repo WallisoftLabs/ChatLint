@@ -1,0 +1,1 @@
+{% for message in messages %}{% if message['role'] == 'system' %}{{ message['content'].strip() + '\n' }}{% elif message['role'] == 'user' %}{{ message['content'].strip() + (sep_token if loop.last else '<n>') }}{% elif message['role'] == 'assistant' %}{{ message['content'].strip() + (sep_token if loop.last else '<n>') }}{% endif %}{% endfor %}

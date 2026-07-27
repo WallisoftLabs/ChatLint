@@ -1,0 +1,1 @@
+{% for message in messages %}{% if message['role'] == 'user' %}<user> {{ message['content'].strip() }} <assistant><actual_response>{% elif message['role'] == 'assistant' %}{{ message['content'].strip() }}{% endif %}{% endfor %}

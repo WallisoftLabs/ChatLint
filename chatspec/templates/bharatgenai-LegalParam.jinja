@@ -1,0 +1,4 @@
+{% for message in messages %}{% if message['role'] == 'user' %}<user>
+{{ message['content'].strip() }}
+<assistant>
+{% elif message['role'] == 'assistant' %}{{ message['content'].strip() }}{% endif %}{% endfor %}

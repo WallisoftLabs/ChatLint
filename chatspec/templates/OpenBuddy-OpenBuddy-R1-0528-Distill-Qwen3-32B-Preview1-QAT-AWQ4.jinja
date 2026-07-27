@@ -1,0 +1,3 @@
+{% for message in messages %}{{'<|role|>' + message['role'] + '<|says|>' + message['content'] + '<|end|>' + '
+'}}{% endfor %}{% if add_generation_prompt %}{{ '<|role|>assistant<|says|><think>
+' }}{% endif %}

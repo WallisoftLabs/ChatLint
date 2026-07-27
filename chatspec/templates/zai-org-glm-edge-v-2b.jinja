@@ -1,0 +1,4 @@
+{% for item in messages %}{% if item['role'] != 'system' %}<|{{ item['role'] }}|>
+{% for content in item['content'] %}{% if content['type'] == 'image' %}{% for _ in range(578) %}<|begin_of_image|>{% endfor %}{% elif content['type'] == 'text' %}{{ content['text'] }}{% endif %}{% endfor %}
+{% endif %}{% endfor %}{% if add_generation_prompt %}<|assistant|>
+{% endif %}

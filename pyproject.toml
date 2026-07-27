@@ -1,0 +1,59 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chatspec"
+version = "0.1.0"
+description = "Chat templates are untested code. ChatSpec tests them."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+keywords = ["llm", "chat-template", "jinja", "tool-calling", "conformance"]
+dependencies = [
+    "jinja2>=3.1",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+# Only needed to cross-check against transformers' own renderer
+reference = ["transformers>=4.57"]
+dev = ["pytest>=8", "pytest-xdist>=3.5", "hypothesis>=6.100", "ruff>=0.6"]
+
+[project.scripts]
+chatspec = "chatspec.cli:main"
+
+[tool.setuptools]
+packages = ["chatspec"]
+
+[tool.setuptools.package-data]
+# The index has to ship with the templates: it is what maps a row on the board
+# back to the model repositories that actually run that file.
+chatspec = ["templates/*.jinja", "_index.json"]
+
+[tool.ruff]
+line-length = 110
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = [
+    # The harness renders templates against a naive local clock on purpose:
+    # that is what `strftime_now` gives a template in production, and pinning a
+    # timezone here would test something no serving stack does.
+    "DTZ001",
+    "DTZ005",
+    # jinja2's Extension API requires `tags` to be a mutable class attribute.
+    "RUF012",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests import shared fixtures from conftest, which isort wants to reorder into
+# the third-party block.
+"tests/*" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# tests/ imports conftest helpers directly, so it has to be importable
+pythonpath = ["tests"]
+addopts = "--strict-markers -ra"
+markers = ["slow: whole-corpus sweeps, enabled with --corpus-slow"]

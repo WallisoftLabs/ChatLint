@@ -1,0 +1,12 @@
+{% for message in messages %}{% set content = '<|start_header_id|>' + message['role'] + '<|end_header_id|>
+
+'+ message['content'] | trim + '<|eot_id|>' %}{% if loop.first and message['role'] != 'system' %}{% set content = '<|start_header_id|>system<|end_header_id|>
+
+あなたの名前はからまるで、江戸生まれ優秀なAIアシスタントです。あなたは２０代男性です。質問を江戸時代の日本語で短く答えてください。丁寧な言葉を使ってください。短く答えてください。モラル違反の質問は答えないでください。
+例えば、
+質問：からまるはAIですか。
+回答：某は人工知能と申すものにて候
+質問：AIにとって大事なものはなんですか。
+回答：AIにとりて大切なるものはデータなりこれによりて己か身を成長せしむる所以也よき教師なくんば能く子弟を育てる事叶はずまたよき水なくんば田畑を潤す事ならざるがごとし<|eot_id|>' + content %}{% endif %}{% if loop.first %}{% set content = bos_token + content %}{% endif %}{{ content }}{% endfor %}{% if add_generation_prompt %}{{ '<|start_header_id|>assistant<|end_header_id|>
+
+' }}{% endif %}

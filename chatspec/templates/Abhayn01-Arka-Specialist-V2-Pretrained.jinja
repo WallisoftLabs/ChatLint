@@ -1,0 +1,1 @@
+{% for message in messages %}{{ '<|' + message['role'] + '|>\n' }}{% if message['reasoning'] is defined and message['reasoning']|length > 0 %}{{ '<|reasoning|>\n' + message['reasoning'] + '\n<|end_reasoning|>\n' }}{% endif %}{{ message['content'] + '\n' }}{% endfor %}{% if add_generation_prompt %}{{ '<|assistant|>\n' }}{% endif %}

@@ -1,0 +1,17 @@
+{{- bos_token }}
+{%- for message in messages %}
+    {%- if message['role'] == 'user' %}
+        {{- '<|im_start|>user\n' + message['content'] + '<|im_end|>\n' }}
+    {%- elif message['role'] == 'assistant' %}
+        {{- '<|im_start|>assistant' }}
+        {%- if message['reasoning_content'] is defined and message['reasoning_content'] %}
+            {{- message['reasoning_content'] + '\n' }}
+        {%- else %}
+            {{- '\n' }}
+        {%- endif %}
+        {{- message['content'] + '<|im_end|>\n' }}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<|im_start|>assistant' }}
+{%- endif %}
