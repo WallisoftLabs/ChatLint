@@ -8,3 +8,4 @@ __pycache__/
 
 # Fetched template revisions, reproducible via chatspec/history.py
 chatspec/_cache/
+findings/
