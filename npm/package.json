@@ -1,0 +1,26 @@
+{
+  "name": "chatlint",
+  "version": "0.0.1",
+  "description": "Name reservation for ChatLint, a conformance test suite for LLM chat templates. The tool itself is published on PyPI: pip install chatlint",
+  "keywords": [
+    "llm",
+    "chat-template",
+    "jinja",
+    "tool-calling",
+    "conformance",
+    "linter"
+  ],
+  "homepage": "https://github.com/dimondevceo/ChatLint",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dimondevceo/ChatLint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dimondevceo/ChatLint/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "dimondevceo",
+  "files": [
+    "README.md"
+  ]
+}

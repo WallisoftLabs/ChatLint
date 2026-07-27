@@ -9,11 +9,31 @@ description = "Chat templates are untested code. ChatLint tests them."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
-keywords = ["llm", "chat-template", "jinja", "tool-calling", "conformance"]
+authors = [{ name = "dimondevceo" }]
+keywords = ["llm", "chat-template", "jinja", "tool-calling", "conformance", "linter"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Quality Assurance",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "jinja2>=3.1",
     "requests>=2.31",
 ]
+
+[project.urls]
+Homepage = "https://github.com/dimondevceo/ChatLint"
+Repository = "https://github.com/dimondevceo/ChatLint"
+Scoreboard = "https://github.com/dimondevceo/ChatLint/blob/main/SCOREBOARD.md"
+Issues = "https://github.com/dimondevceo/ChatLint/issues"
 
 [project.optional-dependencies]
 # Only needed to cross-check against transformers' own renderer
