@@ -36,7 +36,9 @@
     {%- if m.role == 'tool' and not (loop.index0 == 0 or messages[loop.index0 - 1].role != 'tool') -%}
         {#- already emitted as part of its run -#}
     {%- elif m.role == 'tool' -%}
-        {%- set run = namespace(items=[], matched=true) -%}
+        {#- `items` collides with Minja's .items() method on Value/namespace,
+            so the field is tool_messages. transformers does not care. -#}
+        {%- set run = namespace(tool_messages=[], matched=true) -%}
         {%- for m2 in messages[loop.index0:] -%}
             {%- if m2.role != 'tool' -%}{%- break -%}{%- endif -%}
             {%- set cid = m2.tool_call_id if 'tool_call_id' in m2 else (m2.id if 'id' in m2 else none) -%}
@@ -51,20 +53,20 @@
                 {%- endfor -%}
             {%- endif -%}
             {%- if hit.pos is none -%}{%- set run.matched = false -%}{%- endif -%}
-            {%- set run.items = run.items + [{'m': m2, 'pos': hit.pos, 'tool': hit.name}] -%}
+            {%- set run.tool_messages = run.tool_messages + [{'m': m2, 'pos': hit.pos, 'tool': hit.name}] -%}
         {%- endfor -%}
         {%- if run.matched -%}
-            {#- Selection by position: run.items is already in arrival order, so
+            {#- Selection by position: run.tool_messages is already in arrival order, so
                 picking each position in turn is a stable sort by (pos, offset). -#}
             {%- for p in range(1, (pre.calls | length) + 1) -%}
-                {%- for it in run.items -%}
+                {%- for it in run.tool_messages -%}
                     {%- if it.pos == p -%}
                         {%- set pre.plan = pre.plan + [{'m': it.m, 'tool': it.tool}] -%}
                     {%- endif -%}
                 {%- endfor -%}
             {%- endfor -%}
         {%- else -%}
-            {%- for it in run.items -%}
+            {%- for it in run.tool_messages -%}
                 {%- set pre.plan = pre.plan + [{'m': it.m, 'tool': none}] -%}
             {%- endfor -%}
         {%- endif -%}

@@ -196,7 +196,11 @@ errors, no warnings.
 This is the reason the template is shaped the way it is. llama.cpp renders with
 minja, a Jinja subset, and minja rejects three things the obvious implementation
 needs: the `sort` filter, keyword arguments to `tojson`, and `replace` as a
-filter. Each has a portable equivalent:
+filter. It also treats `namespace(items=...)` as a collision with `Value.items()`,
+so a tool-result run that appends to `run.items` fails with `Unknown operator "+"
+between Function and Array` — reported by GrEarl against both llama.cpp master and
+the K3 text branch. The field is therefore `tool_messages`. Each has a portable
+equivalent:
 
 - the reorder pass is a selection sort over `range` instead of
   `sort(attribute='pos,off')`, so partially matched tool-result runs still behave

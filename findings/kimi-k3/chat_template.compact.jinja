@@ -29,7 +29,8 @@
     {%- if m.role == 'tool' and not (loop.index0 == 0 or messages[loop.index0 - 1].role != 'tool') -%}
         {#- already emitted as part of its run -#}
     {%- elif m.role == 'tool' -%}
-        {%- set run = namespace(items=[], matched=true) -%}
+        {#- `items` collides with Minja's .items() method on Value/namespace. -#}
+        {%- set run = namespace(tool_messages=[], matched=true) -%}
         {%- for m2 in messages[loop.index0:] -%}
             {%- if m2.role != 'tool' -%}{%- break -%}{%- endif -%}
             {%- set offset = loop.index0 -%}
@@ -45,12 +46,12 @@
                 {%- endfor -%}
             {%- endif -%}
             {%- if hit.pos is none -%}{%- set run.matched = false -%}{%- endif -%}
-            {%- set run.items = run.items + [{'m': m2, 'pos': hit.pos, 'off': offset, 'tool': hit.name}] -%}
+            {%- set run.tool_messages = run.tool_messages + [{'m': m2, 'pos': hit.pos, 'off': offset, 'tool': hit.name}] -%}
         {%- endfor -%}
         {%- if run.matched -%}
-            {%- set pre.plan = pre.plan + (run.items | sort(attribute='pos,off') | list) -%}
+            {%- set pre.plan = pre.plan + (run.tool_messages | sort(attribute='pos,off') | list) -%}
         {%- else -%}
-            {%- for it in run.items -%}
+            {%- for it in run.tool_messages -%}
                 {%- set pre.plan = pre.plan + [{'m': it.m, 'tool': none}] -%}
             {%- endfor -%}
         {%- endif -%}
