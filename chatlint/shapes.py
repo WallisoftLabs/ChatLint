@@ -707,7 +707,10 @@ def _role_shapes() -> list[Shape]:
                 {"role": "developer", "content": "Respond in concise bullet points."},
                 {"role": "user", "content": "Name two Swiss cities."},
             )
-            .step({"role": "assistant", "content": "- Zurich\n- Geneva"}, {"role": "user", "content": "Add one more."})
+            .step(
+                {"role": "assistant", "content": "- Zurich\n- Geneva"},
+                {"role": "user", "content": "Add one more."},
+            )
             .snapshots,
         )
     )
@@ -1134,7 +1137,10 @@ def _tool_shapes() -> list[Shape]:
                 },
                 {"role": "tool", "name": "get_time", "tool_call_id": "c1", "content": "10:00 CET"},
             )
-            .step({"role": "assistant", "content": "It is 10:00 CET."}, {"role": "user", "content": "Thanks."})
+            .step(
+                {"role": "assistant", "content": "It is 10:00 CET."},
+                {"role": "user", "content": "Thanks."},
+            )
             .snapshots,
         )
     )
@@ -1154,7 +1160,10 @@ def _tool_shapes() -> list[Shape]:
                 },
                 {"role": "tool", "name": "get_time", "tool_call_id": "c1", "content": "10:00 CET"},
             )
-            .step({"role": "assistant", "content": "It is 10:00 CET."}, {"role": "user", "content": "Thanks."})
+            .step(
+                {"role": "assistant", "content": "It is 10:00 CET."},
+                {"role": "user", "content": "Thanks."},
+            )
             .snapshots,
         )
     )
@@ -1182,7 +1191,9 @@ def _tool_shapes() -> list[Shape]:
     out.append(
         Shape(
             name="tool_content_omitted",
-            description="Assistant tool-call message omitting the `content` key completely (exclude_none=True).",
+            description=(
+                "Assistant tool-call message omitting the `content` key completely (exclude_none=True)."
+            ),
             tools=TOOLS,
             tags={"tools", "edge"},
             snapshots=_Builder(SYSTEM, {"role": "user", "content": "Weather in Zurich?"})
@@ -1259,12 +1270,19 @@ def _tool_shapes() -> list[Shape]:
                     "role": "assistant",
                     "content": None,
                     "tool_calls": [
-                        _call("c1", "query", {"offset": 0, "strict": False, "prefix": "", "tags": [], "meta": {}})
+                        _call(
+                            "c1",
+                            "query",
+                            {"offset": 0, "strict": False, "prefix": "", "tags": [], "meta": {}},
+                        )
                     ],
                 },
                 {"role": "tool", "name": "query", "tool_call_id": "c1", "content": "0 rows."},
             )
-            .step({"role": "assistant", "content": "No rows returned."}, {"role": "user", "content": "Thanks."})
+            .step(
+                {"role": "assistant", "content": "No rows returned."},
+                {"role": "user", "content": "Thanks."},
+            )
             .snapshots,
         )
     )
@@ -1286,7 +1304,10 @@ def _tool_shapes() -> list[Shape]:
                 },
                 {"role": "tool", "name": "get_time", "tool_call_id": "c1", "content": "10:00 CET"},
             )
-            .step({"role": "assistant", "content": "It is 10:00 CET."}, {"role": "user", "content": "Thanks."})
+            .step(
+                {"role": "assistant", "content": "It is 10:00 CET."},
+                {"role": "user", "content": "Thanks."},
+            )
             .snapshots,
         )
     )

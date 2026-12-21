@@ -272,7 +272,10 @@ _LEAKS = [
     (re.compile(r"(?<![A-Za-z0-9_'\"])(?:True|False)(?![A-Za-z0-9_'\"])"), "python bool (JSON true/false)"),
     # Requires bracket context: a bare "', '" also occurs in ordinary prose.
     (re.compile(r"\[\{'|\{'[a-z_]+':\s|\['[^']*',\s'"), "python dict/list repr"),
-    (re.compile(r"<generator object|<bound method|<function [^<>]+ at 0x|0x[0-9a-f]{9,}"), "python object repr"),
+    (
+        re.compile(r"<generator object|<bound method|<function [^<>]+ at 0x|0x[0-9a-f]{9,}"),
+        "python object repr",
+    ),
 ]
 
 _ANY_LEAK = re.compile("|".join(f"(?:{p.pattern})" for p, _ in _LEAKS))
