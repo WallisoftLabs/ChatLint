@@ -36,7 +36,7 @@ GOOD_SOURCE = """\
 {%- endif %}
 {%- if m.tool_calls %}
 {%- for tc in m.tool_calls %}
-{{ tc.function.name }}({{ tc.function.arguments | tojson }})
+{{ tc.function.name }}({{ tc.function.arguments | default({}, true) | tojson }})
 {%- endfor %}
 {%- endif %}
 <|end|>

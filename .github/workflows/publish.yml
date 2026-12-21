@@ -5,7 +5,7 @@ name: publish
 # Uses Trusted Publishing, so there is no API token to store or rotate: PyPI
 # verifies the workflow's OIDC identity instead. Configure it once at
 # https://pypi.org/manage/account/publishing/ with
-#   owner dimondevceo, repo ChatLint, workflow publish.yml, environment pypi
+#   owner WallisoftLabs, repo ChatLint, workflow publish.yml, environment pypi
 # You can do that before the project exists on PyPI -- it is called a pending
 # publisher, and it is what claims the name on the first upload.
 

@@ -308,6 +308,26 @@ def test_no_repr_leak_still_fires_alongside_input_text_that_looks_like_a_leak():
     assert check_no_repr_leak(t, shape).verdict == FAIL
 
 
+def test_no_repr_leak_ignores_xml_function_tag_prose():
+    """XML tool instructions containing `<function ...>` are markup, not a Python function repr"""
+    t = tpl(
+        "Use <function name=\"get_weather\">...</function> to call tools.\n"
+        "{% for m in messages %}{{ m.role }}: {{ m.content }}\n{% endfor %}"
+    )
+    assert check_no_repr_leak(t, PLAIN).verdict == PASS
+
+
+def test_no_repr_leak_catches_python_function_object_repr():
+    """An uncalled function/method object rendered directly still trips the repr detector"""
+    t = tpl(
+        "{% for m in messages %}{{ m.role }}: {{ m.content }}\n{% endfor %}"
+        "<function render_tool at 0x7f1234567890>"
+    )
+    r = check_no_repr_leak(t, PLAIN)
+    assert r.verdict == FAIL
+    assert "function" in r.detail
+
+
 def test_no_repr_leak_skips_when_the_template_crashes():
     assert check_no_repr_leak(tpl("{{ messages[99].content }}"), PLAIN).verdict == SKIP
 

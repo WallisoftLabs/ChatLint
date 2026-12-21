@@ -10,16 +10,16 @@
     "conformance",
     "linter"
   ],
-  "homepage": "https://github.com/dimondevceo/ChatLint",
+  "homepage": "https://github.com/WallisoftLabs/ChatLint",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dimondevceo/ChatLint.git"
+    "url": "git+https://github.com/WallisoftLabs/ChatLint.git"
   },
   "bugs": {
-    "url": "https://github.com/dimondevceo/ChatLint/issues"
+    "url": "https://github.com/WallisoftLabs/ChatLint/issues"
   },
   "license": "Apache-2.0",
-  "author": "dimondevceo",
+  "author": "WallisoftLabs",
   "files": [
     "README.md"
   ]

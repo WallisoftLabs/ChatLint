@@ -698,6 +698,34 @@ def _role_shapes() -> list[Shape]:
         )
     )
 
+    out.append(
+        Shape(
+            name="developer_role",
+            description="Leading `developer` role instead of `system`, now standard in OpenAI APIs.",
+            tags={"roles", "constraint"},
+            snapshots=_Builder(
+                {"role": "developer", "content": "Respond in concise bullet points."},
+                {"role": "user", "content": "Name two Swiss cities."},
+            )
+            .step({"role": "assistant", "content": "- Zurich\n- Geneva"}, {"role": "user", "content": "Add one more."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="responses_api_input_text",
+            description="User content parts using OpenAI Responses API `input_text` part type.",
+            tags={"encoding", "convention"},
+            snapshots=_Builder(
+                SYSTEM,
+                {"role": "user", "content": [{"type": "input_text", "text": "Hello from Responses API."}]},
+            )
+            .step({"role": "assistant", "content": "Hello."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
     return out
 
 
@@ -1039,6 +1067,255 @@ def _tool_shapes() -> list[Shape]:
         )
     )
 
+    zero_arg_tool = [
+        {
+            "type": "function",
+            "function": {
+                "name": "get_time",
+                "description": "Get the current time.",
+                "parameters": {"type": "object", "properties": {}},
+            },
+        }
+    ]
+
+    # Local harnesses (Ollama, LM Studio, simple agent loops) frequently reset
+    # tool_call_id per turn ("call_1"). A template that scans all messages without
+    # scoping to the preceding assistant turn concatenates tool names across turns
+    # and rewrites earlier KV-cached history.
+    out.append(
+        Shape(
+            name="tool_reused_call_ids",
+            description="Two tool rounds reuse the same tool_call_id ('call_1') with unnamed tool results.",
+            tools=TOOLS,
+            tags={"tools", "agentic", "regression"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Check weather, then search news."})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [_call("call_1", "get_weather", {"city": "Zurich"})],
+                },
+                {"role": "tool", "tool_call_id": "call_1", "content": "18C, clear"},
+            )
+            .step(
+                {"role": "assistant", "content": "It is 18C in Zurich."},
+                {"role": "user", "content": "Now search the news."},
+            )
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [_call("call_1", "search", {"query": "Zurich news"})],
+                },
+                {"role": "tool", "tool_call_id": "call_1", "content": "All quiet."},
+            )
+            .step(
+                {"role": "assistant", "content": "All quiet in Zurich."},
+                {"role": "user", "content": "Thanks."},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_null_arguments",
+            description="Zero-argument tool call with `arguments: null`.",
+            tools=zero_arg_tool,
+            tags={"tools", "edge", "regression"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What time is it?"})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {"id": "c1", "type": "function", "function": {"name": "get_time", "arguments": None}}
+                    ],
+                },
+                {"role": "tool", "name": "get_time", "tool_call_id": "c1", "content": "10:00 CET"},
+            )
+            .step({"role": "assistant", "content": "It is 10:00 CET."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_omitted_arguments",
+            description="Zero-argument tool call omitting the `arguments` key.",
+            tools=zero_arg_tool,
+            tags={"tools", "edge", "constraint"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What time is it?"})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [{"id": "c1", "type": "function", "function": {"name": "get_time"}}],
+                },
+                {"role": "tool", "name": "get_time", "tool_call_id": "c1", "content": "10:00 CET"},
+            )
+            .step({"role": "assistant", "content": "It is 10:00 CET."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_null_result",
+            description="A void tool returning `content: null`.",
+            tools=TOOLS,
+            tags={"tools", "edge", "regression"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Ping the weather service."})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [_call("c1", "get_weather", {"city": "Zurich"})],
+                },
+                {"role": "tool", "name": "get_weather", "tool_call_id": "c1", "content": None},
+            )
+            .step({"role": "assistant", "content": "No data returned."}, {"role": "user", "content": "Okay."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_content_omitted",
+            description="Assistant tool-call message omitting the `content` key completely (exclude_none=True).",
+            tools=TOOLS,
+            tags={"tools", "edge"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Weather in Zurich?"})
+            .step(
+                {"role": "assistant", "tool_calls": [_call("c1", "get_weather", {"city": "Zurich"})]},
+                {"role": "tool", "name": "get_weather", "tool_call_id": "c1", "content": "18C, clear"},
+            )
+            .step({"role": "assistant", "content": "It is 18C."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_minimal_schema",
+            description="Tool declaration omitting optional `description` and `parameters` keys.",
+            tools=[{"type": "function", "function": {"name": "ping"}}],
+            tags={"tools", "schema"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Run ping."})
+            .step(
+                {"role": "assistant", "content": None, "tool_calls": [_call("c1", "ping", {})]},
+                {"role": "tool", "name": "ping", "tool_call_id": "c1", "content": "pong"},
+            )
+            .step({"role": "assistant", "content": "Pong."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tools_empty_list",
+            description="Empty `tools=[]` list passed instead of None.",
+            tools=[],
+            tags={"tools", "edge"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Hello."})
+            .step({"role": "assistant", "content": "Hi there."}, {"role": "user", "content": "What is 2+2?"})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="assistant_empty_tool_calls",
+            description="Assistant text reply carrying an empty `tool_calls: []` array.",
+            tools=TOOLS,
+            tags={"tools", "edge"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What is 2+2?"})
+            .step(
+                {"role": "assistant", "content": "Four.", "tool_calls": []},
+                {"role": "user", "content": "And 3+3?"},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_falsy_arguments",
+            description="Falsy argument values (0, false, empty string, empty list, empty dict).",
+            tools=[
+                {
+                    "type": "function",
+                    "function": {
+                        "name": "query",
+                        "description": "Run query.",
+                        "parameters": {"type": "object", "properties": {}},
+                    },
+                }
+            ],
+            tags={"tools", "encoding"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Run default query."})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        _call("c1", "query", {"offset": 0, "strict": False, "prefix": "", "tags": [], "meta": {}})
+                    ],
+                },
+                {"role": "tool", "name": "query", "tool_call_id": "c1", "content": "0 rows."},
+            )
+            .step({"role": "assistant", "content": "No rows returned."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_empty_args_json_string",
+            description="Zero-argument tool call with `arguments: '{}'` (the OpenAI API wire format).",
+            tools=zero_arg_tool,
+            tags={"tools", "encoding", "constraint"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What time is it?"})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        {"id": "c1", "type": "function", "function": {"name": "get_time", "arguments": "{}"}}
+                    ],
+                },
+                {"role": "tool", "name": "get_time", "tool_call_id": "c1", "content": "10:00 CET"},
+            )
+            .step({"role": "assistant", "content": "It is 10:00 CET."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_result_as_parts",
+            description="Tool result content sent as a list of typed text blocks (MCP standard).",
+            tools=TOOLS,
+            tags={"tools", "encoding", "convention"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Weather in Zurich?"})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [_call("c1", "get_weather", {"city": "Zurich"})],
+                },
+                {
+                    "role": "tool",
+                    "name": "get_weather",
+                    "tool_call_id": "c1",
+                    "content": [{"type": "text", "text": "18C, clear"}],
+                },
+            )
+            .step({"role": "assistant", "content": "It is 18C."}, {"role": "user", "content": "Thanks."})
+            .snapshots,
+        )
+    )
+
     return out
 
 
@@ -1109,6 +1386,53 @@ def _reasoning_shapes() -> list[Shape]:
             snapshots=_Builder(SYSTEM, {"role": "user", "content": "Is 91 prime?"})
             .step(
                 {"role": "assistant", "thinking": "91 = 7 * 13.", "content": "No, it is composite."},
+                {"role": "user", "content": "Thanks."},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="reasoning_field_alias",
+            description="Reasoning carried in `reasoning` instead of `reasoning_content`.",
+            tags={"reasoning", "encoding", "constraint"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Is 91 prime?"})
+            .step(
+                {"role": "assistant", "reasoning": "91 = 7 * 13.", "content": "No, it is composite."},
+                {"role": "user", "content": "Thanks."},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="interleaved_think_tools",
+            description="Two consecutive rounds of reasoning, tool call, and tool result in one agent turn.",
+            tools=TOOLS,
+            tags={"reasoning", "tools", "agentic"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Compare Zurich weather with news."})
+            .step(
+                {
+                    "role": "assistant",
+                    "reasoning_content": "First check the weather.",
+                    "content": None,
+                    "tool_calls": [_call("c1", "get_weather", {"city": "Zurich"})],
+                },
+                {"role": "tool", "name": "get_weather", "tool_call_id": "c1", "content": "18C"},
+            )
+            .step(
+                {
+                    "role": "assistant",
+                    "reasoning_content": "Now check local news.",
+                    "content": None,
+                    "tool_calls": [_call("c2", "search", {"query": "Zurich weather"})],
+                },
+                {"role": "tool", "name": "search", "tool_call_id": "c2", "content": "Sunny."},
+            )
+            .step(
+                {"role": "assistant", "reasoning_content": "Both match.", "content": "18C and sunny."},
                 {"role": "user", "content": "Thanks."},
             )
             .snapshots,

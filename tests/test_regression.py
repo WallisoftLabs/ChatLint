@@ -20,9 +20,9 @@ from chatlint.structure import check_marker_balance
 # earlier. It was not tuned to do that, so it is worth guarding
 GEMMA_HISTORY = [
     ("419b2efe4219", 2, "Preparing for release!"),
-    ("e51e7dcdb6fe", 7, "fix: prefix-preserving tool calls + dialog compliance"),
-    ("145dc2508c48", 7, "fix(chat_template): update SI and tool call handling"),
-    ("fcf2302760ae", 7, "fix(chat_template): Emit multimodal placeholders"),
+    ("e51e7dcdb6fe", 8, "fix: prefix-preserving tool calls + dialog compliance"),
+    ("145dc2508c48", 8, "fix(chat_template): update SI and tool call handling"),
+    ("fcf2302760ae", 8, "fix(chat_template): Emit multimodal placeholders"),
     ("68abe48010cb", 0, "fix: null handling, reasoning preservation, turn-tag balance"),
 ]
 

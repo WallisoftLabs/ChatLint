@@ -78,6 +78,39 @@ def test_prefix_stability_catches_a_dropped_earlier_turn():
     assert check_prefix_stability(t, PLAIN).verdict == FAIL
 
 
+def test_prefix_stability_catches_reused_tool_call_id_back_rewrite():
+    """Looking up a tool call ID across all future messages rewrites earlier turns when IDs repeat"""
+    broken = tpl(
+        "{% for m in messages %}"
+        "{% if m.role == 'tool' %}"
+        "{% set ns = namespace(name='unknown') %}"
+        "{% for prev in messages %}"
+        "{% if prev.role == 'assistant' and prev.tool_calls %}"
+        "{% for tc in prev.tool_calls %}"
+        "{% if tc.id == m.tool_call_id %}{% set ns.name = tc.function.name %}{% endif %}"
+        "{% endfor %}{% endif %}{% endfor %}"
+        "tool({{ ns.name }}): {{ m.content }}\n"
+        "{% else %}{{ m.role }}: {{ m.content or '' }}\n{% endif %}{% endfor %}"
+    )
+    fixed = tpl(
+        "{% for m in messages %}"
+        "{% if m.role == 'tool' %}"
+        "{% set ns = namespace(name='unknown') %}"
+        "{% for prev in messages[:loop.index0] %}"
+        "{% if prev.role == 'assistant' and prev.tool_calls %}"
+        "{% for tc in prev.tool_calls %}"
+        "{% if tc.id == m.tool_call_id %}{% set ns.name = tc.function.name %}{% endif %}"
+        "{% endfor %}{% endif %}{% endfor %}"
+        "tool({{ ns.name }}): {{ m.content }}\n"
+        "{% else %}{{ m.role }}: {{ m.content or '' }}\n{% endif %}{% endfor %}"
+    )
+    shape = shape_named("tool_reused_call_ids")
+    r_broken = check_prefix_stability(broken, shape)
+    assert r_broken.verdict == FAIL
+    assert r_broken.metrics["kind"] == "history_rewrite"
+    assert check_prefix_stability(fixed, shape).verdict == PASS
+
+
 def test_prefix_stability_tolerates_a_prefill_marker(good):
     """A generation prompt that appends a short marker costs a few tokens, not the suffix
 
