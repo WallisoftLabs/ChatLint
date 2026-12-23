@@ -353,12 +353,51 @@ def _locate(out: str, text: str, cursor: int) -> tuple[int, int, str] | None:
     return best
 
 
+def _tool_block_call_order(messages: list[dict], start: int, end: int) -> list[int] | None:
+    """Return tool block indices sorted by preceding `tool_calls` ID order when it differs."""
+    if end - start < 2 or start == 0:
+        return None
+    prev = messages[start - 1]
+    tcs = prev.get("tool_calls") if prev.get("role") == "assistant" else None
+    if not isinstance(tcs, list):
+        return None
+    call_rank = {
+        tc["id"]: idx
+        for idx, tc in enumerate(tcs)
+        if isinstance(tc, dict) and isinstance(tc.get("id"), str)
+    }
+    if not call_rank:
+        return None
+    indices = list(range(start, end))
+    ranks: list[tuple[int, int]] = []
+    for idx in indices:
+        cid = messages[idx].get("tool_call_id")
+        if not isinstance(cid, str) or cid not in call_rank:
+            return None
+        ranks.append((call_rank[cid], idx))
+    reordered = [idx for _, idx in sorted(ranks)]
+    return reordered if reordered != indices else None
+
+
+def _match_sequence(out: str, messages: list[dict], indices: list[int], cursor: int) -> int | None:
+    pos = cursor
+    for idx in indices:
+        for text in _text_of(messages[idx]):
+            hit = _locate(out, text, pos)
+            if hit is None:
+                return None
+            pos = hit[1]
+    return pos
+
+
 def check_content_order(template: Template, shape: Shape, rendering: Rendering | None = None) -> Result:
     """Message text must appear in the prompt in the order it was sent.
 
     Catches content the template moves or drops. Gemma 4's patched template still
     hoists an assistant preamble to after the tool response it preceded, which
     tells the model it spoke after seeing a result it had not yet requested.
+    Adjacent tool results may legitimately be reordered to match the preceding
+    assistant `tool_calls` ID order.
     """
     r = rendering_for(template, shape, rendering)
     out, err = r.final(add_generation_prompt=True)
@@ -367,7 +406,22 @@ def check_content_order(template: Template, shape: Shape, rendering: Rendering |
 
     messages = shape.snapshots[-1]
     cursor = 0
-    for i, msg in enumerate(messages):
+    i = 0
+    while i < len(messages):
+        if messages[i].get("role") == "tool":
+            end = i + 1
+            while end < len(messages) and messages[end].get("role") == "tool":
+                end += 1
+            alt = _tool_block_call_order(messages, i, end)
+            if alt is not None:
+                matched = _match_sequence(out, messages, list(range(i, end)), cursor)
+                if matched is None:
+                    matched = _match_sequence(out, messages, alt, cursor)
+                if matched is not None:
+                    cursor = matched
+                    i = end
+                    continue
+        msg = messages[i]
         for text in _text_of(msg):
             hit = _locate(out, text, cursor)
             if hit is None:
@@ -391,6 +445,7 @@ def check_content_order(template: Template, shape: Shape, rendering: Rendering |
                     metrics={"kind": "reordered", "index": i, "role": msg["role"]},
                 )
             cursor = hit[1]
+        i += 1
     return Result(template.name, shape.name, "content_order", PASS)
 
 

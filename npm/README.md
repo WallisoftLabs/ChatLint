@@ -3,7 +3,7 @@
 **This npm package is a name reservation. The tool is written in Python.**
 
 ChatLint is a conformance test suite for LLM chat templates. It renders the
-Jinja file a model ships against 64 conversation shapes and checks six
+Jinja file a model ships against 69 conversation shapes and checks six
 properties, so template defects are caught in CI instead of in production.
 
 ```bash

@@ -43,7 +43,12 @@ class Rendering:
     def _render(self, messages: list[dict], agp: bool, clock: datetime.datetime | None) -> str:
         token = set_clock(clock)
         try:
-            return self.template.render(messages, tools=self.shape.tools, add_generation_prompt=agp)
+            return self.template.render(
+                messages,
+                tools=self.shape.tools,
+                add_generation_prompt=agp,
+                **self.shape.kwargs,
+            )
         finally:
             reset_clock(token)
 

@@ -45,6 +45,23 @@ def test_renders_errors_when_the_template_rejects_a_legal_payload():
     assert r.detail
 
 
+def test_renders_forwards_shape_kwargs_and_catches_null_reasoning_effort():
+    """Serving stacks often pass `reasoning_effort=None`; default without `, true` lets None through"""
+    broken = tpl(
+        "{% set eff = reasoning_effort | default('high') %}"
+        "effort={{ 'level:' + eff }}\n"
+        "{% for m in messages %}{{ m.role }}: {{ m.content }}\n{% endfor %}"
+    )
+    fixed = tpl(
+        "{% set eff = reasoning_effort | default('high', true) %}"
+        "effort={{ 'level:' + eff }}\n"
+        "{% for m in messages %}{{ m.role }}: {{ m.content }}\n{% endfor %}"
+    )
+    shape = shape_named("reasoning_effort_none")
+    assert check_renders(broken, shape).verdict == ERROR
+    assert check_renders(fixed, shape).verdict == PASS
+
+
 def test_renders_reports_the_templates_own_refusal_message():
     t = tpl("{% for m in messages %}{% if m.role == 'system' %}"
             "{{ raise_exception('System role not supported') }}{% endif %}{% endfor %}")

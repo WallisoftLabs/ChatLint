@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -20,6 +21,7 @@ class Shape:
     snapshots: list[list[dict]]
     tools: list[dict] | None = None
     tags: set[str] = field(default_factory=set)
+    kwargs: dict[str, Any] = field(default_factory=dict)
 
 
 WEATHER_TOOL = {
@@ -1337,6 +1339,64 @@ def _tool_shapes() -> list[Shape]:
         )
     )
 
+    out.append(
+        Shape(
+            name="tool_parallel_out_of_order",
+            description="Parallel tool results arriving in reverse order of their tool_calls.",
+            tools=TOOLS,
+            tags={"tools", "edge"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Weather in Zurich and Bern?"})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [
+                        _call("c1", "get_weather", {"city": "Zurich"}),
+                        _call("c2", "get_weather", {"city": "Bern"}),
+                    ],
+                },
+                {"role": "tool", "name": "get_weather", "tool_call_id": "c2", "content": "16C, cloudy"},
+                {"role": "tool", "name": "get_weather", "tool_call_id": "c1", "content": "18C, clear"},
+            )
+            .step(
+                {"role": "assistant", "content": "Zurich is 18C and Bern is 16C."},
+                {"role": "user", "content": "Thanks."},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="tool_result_multimodal",
+            description="Tool result carrying mixed text and image content blocks (MCP multimodal).",
+            tools=TOOLS,
+            tags={"tools", "multimodal", "convention"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "Show Zurich weather chart."})
+            .step(
+                {
+                    "role": "assistant",
+                    "content": None,
+                    "tool_calls": [_call("c1", "get_weather", {"city": "Zurich"})],
+                },
+                {
+                    "role": "tool",
+                    "name": "get_weather",
+                    "tool_call_id": "c1",
+                    "content": [
+                        {"type": "text", "text": "18C, clear"},
+                        {"type": "image", "url": "https://example.com/chart.png"},
+                    ],
+                },
+            )
+            .step(
+                {"role": "assistant", "content": "The chart shows 18C and clear."},
+                {"role": "user", "content": "Thanks."},
+            )
+            .snapshots,
+        )
+    )
+
     return out
 
 
@@ -1455,6 +1515,50 @@ def _reasoning_shapes() -> list[Shape]:
             .step(
                 {"role": "assistant", "reasoning_content": "Both match.", "content": "18C and sunny."},
                 {"role": "user", "content": "Thanks."},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="reasoning_null_field",
+            description="Assistant turn with explicit `reasoning_content: null` alongside text content.",
+            tags={"reasoning", "edge"},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What is 13 * 7?"})
+            .step(
+                {"role": "assistant", "reasoning_content": None, "content": "91."},
+                {"role": "user", "content": "And 14 * 7?"},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="reasoning_effort_none",
+            description="Explicit `reasoning_effort=None` kwarg forwarded by a serving stack.",
+            tags={"reasoning", "edge"},
+            kwargs={"reasoning_effort": None},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What is 13 * 7?"})
+            .step(
+                {"role": "assistant", "content": "91."},
+                {"role": "user", "content": "And 14 * 7?"},
+            )
+            .snapshots,
+        )
+    )
+
+    out.append(
+        Shape(
+            name="enable_thinking_false",
+            description="Thinking explicitly disabled via `enable_thinking=False` kwarg.",
+            tags={"reasoning", "edge", "constraint"},
+            kwargs={"enable_thinking": False},
+            snapshots=_Builder(SYSTEM, {"role": "user", "content": "What is 13 * 7?"})
+            .step(
+                {"role": "assistant", "content": "91."},
+                {"role": "user", "content": "And 14 * 7?"},
             )
             .snapshots,
         )

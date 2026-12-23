@@ -384,6 +384,36 @@ def test_content_order_does_not_call_a_re_encoding_a_deletion(template_source, t
     assert r.verdict == PASS, r.detail
 
 
+def test_content_order_allows_tool_results_reordered_by_tool_call_id():
+    """Templates like Qwen4, Hy4, and GLM-5.4 sort parallel tool results to match tool_calls IDs"""
+    shape = shape_named("tool_parallel_out_of_order")
+    reordering_tpl = tpl(
+        "{% for m in messages %}"
+        "{% if m.role == 'assistant' and m.tool_calls %}"
+        "assistant: {% for tc in m.tool_calls %}{{ tc.id }}{% endfor %}\n"
+        "{% elif m.role == 'tool' %}"
+        "{% if loop.first or messages[loop.index0 - 1].role != 'tool' %}"
+        "{% set start = loop.index0 %}"
+        "{% set prev = messages[start - 1] %}"
+        "{% for tc in prev.tool_calls %}"
+        "{% for tm in messages[start:] %}"
+        "{% if tm.role != 'tool' %}{% break %}{% endif %}"
+        "{% if tm.tool_call_id == tc.id %}tool({{ tc.id }}): {{ tm.content }}\n{% endif %}"
+        "{% endfor %}{% endfor %}"
+        "{% endif %}"
+        "{% else %}{{ m.role }}: {{ m.content }}\n{% endif %}{% endfor %}"
+    )
+    assert check_content_order(reordering_tpl, shape).verdict == PASS
+
+    dropping_tpl = tpl(
+        "{% for m in messages %}{% if m.role == 'tool' and m.tool_call_id == 'c2' %}{% else %}"
+        "{{ m.content or '' }}\n{% endif %}{% endfor %}"
+    )
+    r_drop = check_content_order(dropping_tpl, shape)
+    assert r_drop.verdict == FAIL
+    assert r_drop.metrics["kind"] == "dropped"
+
+
 def test_content_order_skips_when_the_template_crashes():
     assert check_content_order(tpl("{{ messages[99].content }}"), PLAIN).verdict == SKIP
 
