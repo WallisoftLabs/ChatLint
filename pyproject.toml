@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=84.1.0"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -37,7 +37,7 @@ Issues = "https://github.com/WallisoftLabs/ChatLint/issues"
 
 [project.optional-dependencies]
 # Only needed to cross-check against transformers' own renderer
-reference = ["transformers>=5.25.0"]
+reference = ["transformers>=4.57"]
 dev = ["pytest>=8", "pytest-xdist>=3.5", "hypothesis>=6.100", "ruff>=0.6"]
 
 [project.scripts]
