@@ -1,0 +1,43 @@
+# ChatLint declares version floors and ships no lockfile, so the set an install
+# resolves moves whenever PyPI changes, under a green build. This installs every
+# extra on the oldest and a current supported Python, pins what it got, and
+# fails when the pins carry a known advisory.
+name: dep-audit
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pip-audit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install every extra
+        run: pip install -e ".[dev,reference]"
+
+      - name: Pin what was installed
+        run: pip freeze | grep -v '^chatlint' > requirements-resolved.txt
+
+      # The scanner's own dependencies are installed after the freeze and are
+      # not audited; --disable-pip --no-deps reads the pins without resolving.
+      - name: Audit the pins without touching the environment
+        run: |
+          pip install pip-audit==2.10.1
+          pip-audit --disable-pip --no-deps -r requirements-resolved.txt
