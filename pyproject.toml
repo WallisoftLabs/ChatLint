@@ -37,7 +37,10 @@ Issues = "https://github.com/WallisoftLabs/ChatLint/issues"
 
 [project.optional-dependencies]
 # Only needed to cross-check against transformers' own renderer
-reference = ["transformers>=4.57"]
+reference = [
+    "transformers>=5.25.0; python_version >= '3.11'",
+    "transformers>=5.20.0; python_version < '3.11'",
+]
 dev = ["pytest>=8", "pytest-xdist>=3.5", "hypothesis>=6.100", "ruff>=0.6"]
 
 [project.scripts]
