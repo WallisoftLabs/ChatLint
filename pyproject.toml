@@ -36,8 +36,10 @@ Scoreboard = "https://github.com/WallisoftLabs/ChatLint/blob/main/SCOREBOARD.md"
 Issues = "https://github.com/WallisoftLabs/ChatLint/issues"
 
 [project.optional-dependencies]
-# Only needed to cross-check against transformers' own renderer
-reference = ["transformers>=4.57"]
+# Only needed to cross-check against transformers' own renderer. Python 3.11 and
+# later only: the newest transformers and filelock releases that accept 3.10
+# (5.20.2, 4.1.0) carry open advisories and every fixed release needs 3.11.
+reference = ["transformers>=5.25.0; python_version >= '3.11'"]
 dev = ["pytest>=8", "pytest-xdist>=3.5", "hypothesis>=6.100", "ruff>=0.6"]
 
 [project.scripts]
