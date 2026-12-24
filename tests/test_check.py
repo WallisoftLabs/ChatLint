@@ -55,6 +55,8 @@ def test_convention_shapes_never_produce_errors():
     """
     convention = [s.name for s in all_shapes() if "convention" in s.tags]
     assert convention, "the convention tag has gone missing"
+    for required in ("tool_null_arguments", "tool_null_result", "reasoning_effort_none"):
+        assert required in convention
     for shape in convention:
         for prop in ("renders", "marker_balance", "no_repr_leak", "prefix_stability"):
             assert tier(r(prop, ERROR, shape=shape, kind="history_rewrite")) == WARN_TIER

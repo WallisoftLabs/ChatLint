@@ -1127,7 +1127,7 @@ def _tool_shapes() -> list[Shape]:
             name="tool_null_arguments",
             description="Zero-argument tool call with `arguments: null`.",
             tools=zero_arg_tool,
-            tags={"tools", "edge", "regression"},
+            tags={"tools", "edge", "regression", "convention"},
             snapshots=_Builder(SYSTEM, {"role": "user", "content": "What time is it?"})
             .step(
                 {
@@ -1175,7 +1175,7 @@ def _tool_shapes() -> list[Shape]:
             name="tool_null_result",
             description="A void tool returning `content: null`.",
             tools=TOOLS,
-            tags={"tools", "edge", "regression"},
+            tags={"tools", "edge", "regression", "convention"},
             snapshots=_Builder(SYSTEM, {"role": "user", "content": "Ping the weather service."})
             .step(
                 {
@@ -1538,7 +1538,7 @@ def _reasoning_shapes() -> list[Shape]:
         Shape(
             name="reasoning_effort_none",
             description="Explicit `reasoning_effort=None` kwarg forwarded by a serving stack.",
-            tags={"reasoning", "edge"},
+            tags={"reasoning", "edge", "convention"},
             kwargs={"reasoning_effort": None},
             snapshots=_Builder(SYSTEM, {"role": "user", "content": "What is 13 * 7?"})
             .step(

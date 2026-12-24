@@ -3,8 +3,8 @@
 786 distinct chat templates, shipped across 4387 model repositories, against 69 conversation shapes and 6 properties. 325,404 checks.
 
 - **0 / 786** templates are clean: no errors, no warnings.
-- **53 / 786** have no errors.
-- **733 / 786** would fail a CI gate today, covering 4214 of the 4387 repositories.
+- **71 / 786** have no errors.
+- **715 / 786** would fail a CI gate today, covering 4152 of the 4387 repositories.
 
 One row is one distinct template. Identical templates are not scored twice; `models` is how many repositories ship that exact file. A cell shows the number of findings for that property, and blank means clean.
 
@@ -110,6 +110,7 @@ One row is one distinct template. Identical templates are not scored twice; `mod
 | `Lautloserspieler-Nova-Qwen2.5-14B-Secure-Coder` | 17 | 92% | 5 |  | 3 |  | 1 |  |
 | `Qwen-Qwen2.5-Math-1.5B-Instruct` | 13 | 92% | 5 |  | 3 |  | 1 |  |
 | `internlm-OREAL-7B` | 6 | 92% | 5 |  | 3 |  | 1 |  |
+| `meituan-longcat-LongCat-2.0` | 3 | 92% | 5 |  | 1 | 1 | 2 |  |
 | `arcee-ai-Virtuoso-Small-v2` | 2 | 92% | 5 |  | 3 |  | 1 |  |
 | `NiffyHunt90-codeguard-security-7b` | 2 | 92% | 5 |  | 3 |  | 1 |  |
 | `arcee-ai-SuperNova-Medius` | 1 | 92% | 5 |  | 3 |  | 1 |  |
@@ -131,14 +132,13 @@ One row is one distinct template. Identical templates are not scored twice; `mod
 | `Skywork-MindLink-72B-0801` | 1 | 92% | 5 |  | 3 |  | 1 |  |
 | `WeiboAI-VibeThinker-1.5B` | 1 | 92% | 5 |  | 3 |  | 1 |  |
 | `XCurOS-XCurOS0.1-8B-Instruct` | 1 | 92% | 5 |  | 3 |  | 1 |  |
-| `meituan-longcat-LongCat-2.0` | 3 | 92% | 5 |  | 1 | 1 | 2 |  |
 | `nvidia-audio-flamingo-next-hf` | 3 | 92% |  |  |  | 35 |  |  |
 | `nvidia-audio-flamingo-3-hf` | 2 | 92% |  |  |  | 35 |  |  |
 | `nvidia-music-flamingo-2601-hf` | 2 | 92% |  |  |  | 35 |  |  |
 | `nvidia-Nemotron-Labs-Diffusion-8B-Base` | 7 | 92% | 4 |  | 8 | 3 |  |  |
-| `nvidia-nemotron-labs-audio-visual-flamingo-hf` | 1 | 91% |  |  |  | 35 | 1 |  |
 | `poolside-Laguna-S-2.1@444819` | 19 | 91% | 5 | 1 |  |  | 5 |  |
 | `deepreinforce-ai-Ornith-1.0-35B` | 5 | 91% | 6 |  |  |  |  |  |
+| `nvidia-nemotron-labs-audio-visual-flamingo-hf` | 1 | 91% |  |  |  | 35 | 1 |  |
 | `unsloth-Ornith-1.0-35B` | 1 | 91% | 6 |  |  |  |  |  |
 | `naver-hyperclovax-HyperCLOVAX-SEED-Vision-Instruct-3B` | 1 | 91% |  |  |  | 36 | 1 |  |
 | `ferscm44-tiny-aya-agent` | 1 | 91% | 5 |  | 6 |  | 1 |  |
@@ -269,8 +269,8 @@ One row is one distinct template. Identical templates are not scored twice; `mod
 | `t-tech-T-lite-it-2.1` | 3 | 80% | 2 |  |  | 65 | 5 |  |
 | `nc-ai-consortium-VAETKI-20B-A2B` | 1 | 80% | 2 |  |  | 65 | 5 |  |
 | `STEVENZHANG904-Qwen3-8B-Meta-SecAlign` | 1 | 80% | 2 |  |  | 65 | 5 |  |
-| `Qwen-Qwen3-4B-Thinking-2507` | 30 | 80% | 2 |  |  | 65 | 5 |  |
 | `tiiuae-Falcon3-7B-Instruct` | 8 | 80% | 8 |  |  | 33 | 1 |  |
+| `Qwen-Qwen3-4B-Thinking-2507` | 30 | 80% | 2 |  |  | 65 | 5 |  |
 | `FINAL-Bench-Darwin-28B-REASON` | 7 | 80% | 2 |  |  | 65 | 5 |  |
 | `FINAL-Bench-Darwin-28B-KR-Legal` | 1 | 80% | 2 |  |  | 65 | 5 |  |
 | `BAAI-Emu3-Chat-hf` | 3 | 80% |  |  |  |  | 69 |  |
